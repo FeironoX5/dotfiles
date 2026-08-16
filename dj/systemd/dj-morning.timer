@@ -1,0 +1,11 @@
+[Unit]
+Description=DJ morning planning
+
+[Timer]
+OnCalendar=*-*-* 08:30:00
+Persistent=true
+AccuracySec=1min
+Unit=dj@morning.service
+
+[Install]
+WantedBy=timers.target

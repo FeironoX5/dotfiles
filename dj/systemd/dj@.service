@@ -1,0 +1,7 @@
+[Unit]
+Description=Queue or dispatch the DJ %i routine
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/Projects/misc/dj/scripts/dj-trigger.bash %i

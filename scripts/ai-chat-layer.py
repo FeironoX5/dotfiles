@@ -27,8 +27,18 @@ RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR", f"/tmp/user-{os.getuid()}")
 STATE_FILE = RUNTIME_DIR / "ai-chat-layer.json"
 PID_FILE = RUNTIME_DIR / "ai-chat-layer.pid"
 LOCK_FILE = RUNTIME_DIR / "ai-chat-layer.lock"
-HERDR = Path.home() / ".local/bin/herdr"
 PI_SHELL = Path.home() / ".dotfiles/scripts/pi-herdr-shell.bash"
+
+
+def is_paste_shortcut(keyval: int, state: Gdk.ModifierType) -> bool:
+    modifiers = state & Gtk.accelerator_get_default_mod_mask()
+    control = Gdk.ModifierType.CONTROL_MASK
+    shift = Gdk.ModifierType.SHIFT_MASK
+
+    if Gdk.keyval_to_lower(keyval) == Gdk.KEY_v:
+        return modifiers in {control, control | shift}
+
+    return keyval in {Gdk.KEY_Insert, Gdk.KEY_KP_Insert} and modifiers == shift
 
 
 class ChatLayer:
@@ -46,6 +56,7 @@ class ChatLayer:
         self.window.add(self.terminal)
         self.window.connect("destroy", self.quit)
         self.terminal.connect("child-exited", self.on_child_exited)
+        self.terminal.connect("key-press-event", self.on_key_press)
         self.terminal.set_scrollback_lines(20_000)
         background = Gdk.RGBA()
         foreground = Gdk.RGBA()
@@ -70,7 +81,6 @@ class ChatLayer:
             return
 
         environment = dict(os.environ)
-        environment["SHELL"] = str(PI_SHELL)
         environment["PATH"] = (
             f"{Path.home()}/.local/bin:/usr/local/bin:/usr/bin:/bin:"
             f"{environment.get('PATH', '')}"
@@ -79,7 +89,7 @@ class ChatLayer:
         _spawned, self.child_pid = self.terminal.spawn_sync(
             Vte.PtyFlags.DEFAULT,
             str(Path.home()),
-            [str(HERDR), "--session", "desktop-ai"],
+            [str(PI_SHELL)],
             envv,
             GLib.SpawnFlags.DEFAULT,
             None,
@@ -89,6 +99,13 @@ class ChatLayer:
 
     def on_child_exited(self, _terminal, _status: int) -> None:
         self.child_pid = 0
+
+    def on_key_press(self, _terminal, event: Gdk.EventKey) -> bool:
+        if not is_paste_shortcut(event.keyval, event.state):
+            return False
+
+        self.terminal.paste_clipboard()
+        return True
 
     def set_margin(self, margin: int) -> None:
         self.margin = margin
@@ -151,6 +168,16 @@ class ChatLayer:
             self.show()
         return GLib.SOURCE_CONTINUE
 
+    def request_show(self) -> bool:
+        if not self.target_visible:
+            self.show()
+        return GLib.SOURCE_CONTINUE
+
+    def request_hide(self) -> bool:
+        if self.target_visible:
+            self.hide()
+        return GLib.SOURCE_CONTINUE
+
     def write_state(self, state: str) -> None:
         temporary = STATE_FILE.with_suffix(".tmp")
         temporary.write_text(json.dumps({"state": state}) + "\n", encoding="utf-8")
@@ -172,6 +199,8 @@ def main() -> None:
         GLib.set_prgname("ai-chat-layer")
         layer = ChatLayer()
         GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, layer.toggle)
+        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR2, layer.request_show)
+        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGHUP, layer.request_hide)
         GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, layer.quit)
 
         def mark_ready() -> bool:

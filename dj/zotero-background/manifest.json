@@ -1,0 +1,15 @@
+{
+  "manifest_version": 2,
+  "name": "DJ Zotero Background",
+  "version": "1.0.3",
+  "description": "Keep Zotero's MCP host running while its Linux window is hidden.",
+  "author": "DJ",
+  "applications": {
+    "zotero": {
+      "id": "dj-zotero-background@glebkiva.local",
+      "update_url": "https://raw.githubusercontent.com/FeironoX5/dotfiles/master/dj/zotero-background/update.json",
+      "strict_min_version": "6.999",
+      "strict_max_version": "9999.*"
+    }
+  }
+}

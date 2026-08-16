@@ -1,0 +1,75 @@
+{
+  "settings": {
+    "toolPrefix": "server",
+    "idleTimeout": 5,
+    "showStatusIcon": false,
+    "mcpFooterStatus": "compact",
+    "hostConfigDiscovery": "off",
+    "scriptMode": false,
+    "autoAuth": true
+  },
+  "mcpServers": {
+    "todoist": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "@doist/todoist-mcp@12.5.7"
+      ],
+      "env": {
+        "TODOIST_API_KEY": "!cat /home/glebkiva/.config/secrets/todoist_token"
+      },
+      "lifecycle": "lazy",
+      "idleTimeout": 2,
+      "requestTimeoutMs": 30000,
+      "includeTools": [
+        "add-tasks",
+        "complete-tasks",
+        "uncomplete-tasks",
+        "update-tasks",
+        "reschedule-tasks",
+        "find-tasks",
+        "find-tasks-by-date",
+        "find-completed-tasks",
+        "find-projects",
+        "get-overview",
+        "user-info"
+      ]
+    },
+    "zotero": {
+      "url": "http://127.0.0.1:23119/llm-for-zotero/mcp",
+      "auth": false,
+      "headers": {
+        "Authorization": "!/home/glebkiva/.config/dj/scripts/llmforzotero-auth.bash"
+      },
+      "lifecycle": "lazy",
+      "includeTools": [
+        "library_search",
+        "library_read",
+        "library_retrieve",
+        "library_update",
+        "library_import",
+        "collection_update",
+        "note_write",
+        "paper_read",
+        "literature_search",
+        "attachment_update",
+        "zotero_script",
+        "undo_last_action"
+      ]
+    },
+    "compass": {
+      "url": "http://127.0.0.1:3000/api/mcp",
+      "auth": "bearer",
+      "bearerToken": "!cat /home/glebkiva/.config/secrets/compass_mcp_token",
+      "lifecycle": "lazy",
+      "protocolVersion": "legacy",
+      "includeTools": [
+        "compass_today",
+        "compass_calendar_events",
+        "compass_log_create",
+        "compass_log_update",
+        "compass_log_delete"
+      ]
+    }
+  }
+}

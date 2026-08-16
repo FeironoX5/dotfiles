@@ -1,0 +1,13 @@
+[Unit]
+Description=Zotero host for DJ's local LLMforZotero MCP
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/flatpak run org.zotero.Zotero
+Restart=on-abnormal
+RestartSec=2s
+
+[Install]
+WantedBy=graphical-session.target

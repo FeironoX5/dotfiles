@@ -1,0 +1,5 @@
+{
+  "model_dir": "~/.local/share/dj/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
+  "segment_seconds": 600,
+  "threads": 2
+}

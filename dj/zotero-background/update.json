@@ -1,0 +1,18 @@
+{
+  "addons": {
+    "dj-zotero-background@glebkiva.local": {
+      "updates": [
+        {
+          "version": "1.0.3",
+          "update_link": "https://raw.githubusercontent.com/FeironoX5/dotfiles/master/dj/dj-zotero-background.xpi",
+          "applications": {
+            "zotero": {
+              "strict_min_version": "6.999",
+              "strict_max_version": "9999.*"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

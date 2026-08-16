@@ -1,0 +1,16 @@
+{
+  "packages": [
+    {
+      "source": "npm:pi-mcp-adapter@2.20.1",
+      "skills": []
+    }
+  ],
+  "skills": [
+    "~/.config/dj/roles"
+  ],
+  "enableSkillCommands": true,
+  "quietStartup": true,
+  "enableInstallTelemetry": false,
+  "lastChangelogVersion": "0.79.8",
+  "theme": "dark"
+}

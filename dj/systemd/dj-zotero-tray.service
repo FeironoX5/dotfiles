@@ -1,0 +1,13 @@
+[Unit]
+Description=Persistent Zotero tray control for Waybar
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.config/dj/scripts/zotero-tray.py
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=graphical-session.target
