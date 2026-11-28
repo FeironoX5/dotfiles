@@ -1,5 +1,5 @@
 {
-    "layer": "overlay",
+    "layer": "top",
     "position": "left",        // changed: top → left
     "width": 30,
     "margin-left": 0,

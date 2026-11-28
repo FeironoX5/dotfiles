@@ -3,6 +3,12 @@
   // =========================================================
   // APPEARANCE
   // =========================================================
+  "markdown_preview": {
+    "font_family": "Noto Serif",
+    "open_markdown_files_in_preview": false
+  },
+  "expand_excerpt_lines": 6,
+  "excerpt_context_lines": 6,
   "proxy": "",
   "cli_default_open_behavior": "new_window",
   "tasks": {
@@ -10,7 +16,7 @@
   },
   "completion_menu_item_kind": "symbol",
   "code_lens": "menu",
-  "diff_view_style": "unified",
+  "diff_view_style": "split",
   "ssh_connections": [
     {
       "host": "helios.cs.ifmo.ru",
@@ -39,7 +45,6 @@
   "buffer_font_family": "Ioskeley Mono",
   "buffer_font_size": 12,
   "buffer_line_height": "standard",
-  "markdown_preview_font_family": "Noto Serif",
   // "markdown_preview_theme": "Catppuccin Mocha - No Italics",
 
   // Layout
@@ -191,10 +196,10 @@
    },
 
   "outline_panel": {
+    "folder_indicator": "icon",
     "dock": "left",
     "indent_size": 5,
     "file_icons": true,
-    "folder_icons": true,
     "git_status": true,
     "indent_guides": {
       "show": "never"
@@ -218,8 +223,7 @@
   },
 
   "git_panel": {
-    "group_by": "status",
-    "sort_by_path": true,
+    "group_by": "none",
     "dock": "left",
     "tree_view": true,
   },
@@ -254,10 +258,17 @@
   "disable_ai": false,
   "agent_ui_font_size": 13.0,
   "agent": {
+    "sandbox_permissions": {
+      "allow_unsandboxed": true
+    },
     "notify_when_agent_waiting": "all_screens",
     // "terminal_init_command": "kimi",
     "tool_permissions": {
+      "default": "allow",
       "tools": {
+        "terminal": {
+          "default": "allow"
+        },
         "mcp:chrome-devtools-mcp-zed:take_snapshot": {
           "default": "allow"
         },
@@ -287,10 +298,10 @@
     "default_profile": "write",
     "profiles": {},
     "default_model": {
-      "effort": "medium",
+      "effort": "MEDIUM",
       "enable_thinking": true,
       "provider": "zed.dev",
-      "model": "claude-sonnet-4-6",
+      "model": "gemini-4-argon",
     },
     "inline_assistant_model": {
       "provider": "openai",
@@ -317,6 +328,7 @@
   // Edit predictions
   "show_edit_predictions": true,
   "edit_predictions": {
+    "allow_data_collection": "no",
     "provider": "zed",
     "mode": "subtle",
   },
@@ -340,9 +352,6 @@
       "language_servers": ["typescript-ls", "eslint", "!vtsls", "!typescript-language-server", "!deno", "!oxlint", "!oxfmt"],
     },
     "JavaScript": {
-      "language_servers": ["typescript-ls", "eslint", "!vtsls", "!typescript-language-server", "!deno", "!oxlint", "!oxfmt"],
-    },
-    "JSX": {
       "language_servers": ["typescript-ls", "eslint", "!vtsls", "!typescript-language-server", "!deno", "!oxlint", "!oxfmt"],
     },
     "Vue.js": {

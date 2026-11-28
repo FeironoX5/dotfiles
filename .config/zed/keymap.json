@@ -41,7 +41,8 @@
       "alt-g": "git::Branch",
       "alt-g l": "git_graph::Open",
       "alt-g h": "git::FileHistory",
-      "alt-g d": "git::BranchDiff",
+      "alt-g d": "git::DiffBranch",
+      "ctrl-d": "editor::ToggleAllDiffHunks",
       // movement
       "alt-h": "pane::ActivatePreviousItem",
       "alt-l": "pane::ActivateNextItem",

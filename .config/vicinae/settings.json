@@ -31,7 +31,10 @@
       "system_info": false
    },
    "launcher_window": {
-      "opacity": 0.98
+      "opacity": 1,
+      "compact_mode": {
+         "enabled": true
+      }
    },
    "keybinds": {
       "action.move-down": "control+J",
@@ -45,7 +48,15 @@
       "core:settings"
    ],
    "providers": {
+      "@Gelei/store.vicinae.bluetooth": {
+         "preferences": {
+            "connectionToggleable": true
+         }
+      },
       "@dagimg-dot/store.vicinae.wifi-commander": {
+         "preferences": {
+            "network-cli-tool": "nmcli"
+         },
          "entrypoints": {
             "manage-saved-networks": {
                "alias": "~wifi"
@@ -136,7 +147,7 @@
                "/usr/local/share/applications",
                "/usr/share/applications"
             ],
-            "launchPrefix": "uwsm app --"
+            "launchPrefix": "/usr/bin/env --"
          },
          "entrypoints": {
             "Steam Linux Runtime 2.0 (soldier)": {
@@ -257,6 +268,9 @@
                "enabled": true
             }
          }
+      },
+      "theme": {
+         "enabled": false
       }
    }
 }

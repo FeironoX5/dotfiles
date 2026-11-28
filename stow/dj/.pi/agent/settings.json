@@ -3,7 +3,8 @@
     {
       "source": "npm:pi-mcp-adapter@2.20.1",
       "skills": []
-    }
+    },
+    "npm:pi-provider-kimi-code"
   ],
   "skills": [
     "~/.config/dj/roles"
@@ -12,5 +13,8 @@
   "quietStartup": true,
   "enableInstallTelemetry": false,
   "lastChangelogVersion": "0.79.8",
-  "theme": "dark"
+  "theme": "dark",
+  "editorPaddingX": 0,
+  "defaultProvider": "kimi-coding",
+  "defaultModel": "kimi-for-coding"
 }

@@ -159,3 +159,10 @@ export NVM_DIR="$HOME/.nvm"
 # >>> Codex installer >>>
 export PATH="/home/glebkiva/.local/bin:$PATH"
 # <<< Codex installer <<<
+
+# kimi-code
+export PATH="/home/glebkiva/.kimi-code/bin:$PATH"
+
+export PATH="$PATH":"$HOME/.pub-cache/bin"
+alias twain='flatpak run io.github.andunieee.twain'
+alias td='twain --difftool'
