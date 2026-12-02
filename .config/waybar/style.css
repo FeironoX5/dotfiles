@@ -1,34 +1,35 @@
 /* colors */
-@define-color bg-color rgba(22, 22, 24, 1);
+@define-color bg-color #161618;
 @define-color edge-color rgba(255, 255, 255, 0.08);
-@define-color pill-hover rgba(255, 255, 255, 0.07);
-@define-color pill-active rgba(255, 255, 255, 0.14);
-@define-color t-active-color rgba(255, 255, 255, 0.88);
-@define-color t-hover-color rgba(255, 255, 255, 0.64);
-@define-color t-color rgba(255, 255, 255, 0.34);
+@define-color pill-hover #28282c;
+@define-color pill-active #3a3a40;
+@define-color t-active-color #f5f5f7;
+@define-color t-hover-color #c8c8d0;
+@define-color t-color #8e8e93;
 @define-color t-green #8fd19e;
 @define-color t-orange #d9a773;
 @define-color t-red #d17a7a;
-@define-color t-muted #9a9aa6;
 
 /* general */
 * {
     margin: 0;
     padding: 0;
-    font-family: "SF Pro Display", Inter, "JetBrainsMono Nerd Font", "Noto Sans", sans-serif;
+    font-family: "SF Pro Text", "SF Pro Display", Inter, "JetBrainsMono Nerd Font", "Noto Sans", sans-serif;
     font-size: 10px;
     font-weight: 500;
 }
 
 tooltip {
-    background: rgba(24, 24, 26, 0.94);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(28, 28, 32, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 10px;
 }
 
 tooltip label {
     color: @t-active-color;
-    margin: 6px 8px;
+    font-size: 11px;
+    font-weight: 400;
+    margin: 6px 10px;
 }
 
 /* bar */
@@ -72,6 +73,8 @@ tooltip label {
 #window {
     margin-top: 6px;
     margin-bottom: 20px;
+    font-size: 11px;
+    font-weight: 500;
     color: @t-active-color;
 }
 
@@ -121,7 +124,7 @@ tooltip label {
 }
 
 #custom-ai.hidden {
-    color: @t-muted;
+    color: @t-hover-color;
 }
 
 #custom-ai.offline {
@@ -149,15 +152,15 @@ tooltip label {
     margin: 5px 0;
     padding: 5px 0;
     border-radius: 5px;
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 600;
     color: @t-hover-color;
-    background: rgba(255, 255, 255, 0.05);
+    background: @pill-hover;
     border: 1px solid @edge-color;
 }
 
 #custom-vpn {
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 600;
 }
 
@@ -183,5 +186,7 @@ tooltip label {
 
 #clock {
     margin-top: 4px;
+    font-size: 10px;
+    font-weight: 600;
     color: @t-active-color;
 }

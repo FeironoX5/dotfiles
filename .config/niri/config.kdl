@@ -172,7 +172,7 @@ blur {
     passes 2
     offset 1.5
     noise 0.01
-    saturation 1.25
+    saturation 1.2
 }
 
 // layers
@@ -185,28 +185,55 @@ layer-rule {
 }
 
 layer-rule {
-    match namespace="^notifications$"
-    geometry-corner-radius 16
+    match namespace="^lhp.LavaLauncher$"
+    geometry-corner-radius 18
     opacity 1.0
     background-effect {
         blur false
         xray false
         liquid-glass {
             mode "kwin-glass"
-            refraction-strength 5.4
-            power-factor 2.4
-            refraction-bevel-intensity 19.0
-            refraction-offset-strength 18.0
-            edge-thickness 0.28
+            refraction-strength 5.2
+            power-factor 2.5
+            refraction-bevel-intensity 18.0
+            refraction-offset-strength 16.0
+            edge-thickness 0.24
             oklab-saturation 1.0
-            fringing 0.55
-            edge-lighting 0.5
+            fringing 0.45
+            edge-lighting 0.52
             glow-weight 0.08
-            saturation 1.2
-            vibrancy 0.0
-            adaptive-dim 0.35
+            saturation 1.25
+            vibrancy 0.16
+            adaptive-dim 0.14
             adaptive-boost 0.0
-            lens-distortion 0.28
+            lens-distortion 0.24
+        }
+    }
+}
+
+layer-rule {
+    match namespace="^notifications$"
+    geometry-corner-radius 22
+    opacity 1.0
+    background-effect {
+        blur true
+        xray false
+        liquid-glass {
+            mode "kwin-glass"
+            refraction-strength 5.0
+            power-factor 2.5
+            refraction-bevel-intensity 18.0
+            refraction-offset-strength 16.0
+            edge-thickness 0.24
+            oklab-saturation 1.0
+            fringing 0.48
+            edge-lighting 0.44
+            glow-weight 0.06
+            saturation 1.15
+            vibrancy 0.0
+            adaptive-dim 0.32
+            adaptive-boost 0.0
+            lens-distortion 0.24
         }
     }
 }
@@ -214,24 +241,24 @@ layer-rule {
 layer-rule {
     match namespace="^vicinae$"
     background-effect {
-        blur false
+        blur true
         xray false
         liquid-glass {
             mode "kwin-glass"
             refraction-strength 4.6
-            power-factor 3.0
+            power-factor 2.8
             refraction-bevel-intensity 16.0
             refraction-offset-strength 14.0
             edge-thickness 0.22
             oklab-saturation 1.0
-            fringing 0.4
+            fringing 0.40
             edge-lighting 0.38
-            glow-weight 0.06
+            glow-weight 0.05
             saturation 1.15
             vibrancy 0.0
-            adaptive-dim 0.35
+            adaptive-dim 0.32
             adaptive-boost 0.0
-            lens-distortion 0.2
+            lens-distortion 0.20
         }
     }
 }
@@ -364,27 +391,27 @@ window-rule {
     opacity 1.0
 
     popups {
-        geometry-corner-radius 12
+        geometry-corner-radius 14
         opacity 0.86
         background-effect {
             blur false
             xray false
             liquid-glass {
                 mode "kwin-glass"
-                refraction-strength 5.4
-                power-factor 2.4
-                refraction-bevel-intensity 19.0
-                refraction-offset-strength 18.0
-                edge-thickness 0.28
+                refraction-strength 5.6
+                power-factor 2.2
+                refraction-bevel-intensity 20.0
+                refraction-offset-strength 19.0
+                edge-thickness 0.30
                 oklab-saturation 1.0
                 fringing 0.55
-                edge-lighting 0.5
+                edge-lighting 0.52
                 glow-weight 0.08
-                saturation 1.2
+                saturation 1.22
                 vibrancy 0.0
-                adaptive-dim 0.35
+                adaptive-dim 0.34
                 adaptive-boost 0.0
-                lens-distortion 0.28
+                lens-distortion 0.30
             }
         }
     }
@@ -405,8 +432,8 @@ window-rule {
     border {
         on
         width 1
-        active-color "#ffffff24"
-        inactive-color "#ffffff14"
+        active-color "#ffffff1a"
+        inactive-color "#ffffff0f"
     }
     background-effect {
         blur false
