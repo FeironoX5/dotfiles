@@ -1,8 +1,8 @@
 # appearance
 font=SF Pro Display 11
-background-color=#1a1c2466
+background-color=#0b0c10b8
 text-color=#f2f2f5
-border-color=#ffffff1f
+border-color=#ffffff28
 border-size=1
 border-radius=16
 progress-color=over #ffffff44
@@ -31,13 +31,13 @@ group-by=app-name
 
 # urgency
 [urgency=low]
-border-color=#ffffff14
+border-color=#ffffff28
 default-timeout=3500
 
 [urgency=normal]
-border-color=#ffffff1f
+border-color=#ffffff28
 
 [urgency=critical]
-background-color=#1a1c2466
-border-color=#d17a7a88
+background-color=#0b0c10b8
+border-color=#ffffff28
 default-timeout=0

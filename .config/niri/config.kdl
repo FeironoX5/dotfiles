@@ -185,32 +185,6 @@ layer-rule {
 }
 
 layer-rule {
-    match namespace="^lhp.LavaLauncher$"
-    opacity 1.0
-    background-effect {
-        blur false
-        xray true
-        liquid-glass {
-            mode "kwin-glass"
-            refraction-strength 4.8
-            power-factor 2.8
-            refraction-bevel-intensity 16.0
-            refraction-offset-strength 15.0
-            edge-thickness 0.24
-            oklab-saturation 1.0
-            fringing 0.45
-            edge-lighting 0.5
-            glow-weight 0.08
-            saturation 1.25
-            vibrancy 0.22
-            adaptive-dim 0.1
-            adaptive-boost 0.0
-            lens-distortion 0.22
-        }
-    }
-}
-
-layer-rule {
     match namespace="^notifications$"
     geometry-corner-radius 16
     opacity 1.0
@@ -226,11 +200,11 @@ layer-rule {
             edge-thickness 0.28
             oklab-saturation 1.0
             fringing 0.55
-            edge-lighting 0.58
-            glow-weight 0.12
-            saturation 1.3
-            vibrancy 0.26
-            adaptive-dim 0.14
+            edge-lighting 0.5
+            glow-weight 0.08
+            saturation 1.2
+            vibrancy 0.0
+            adaptive-dim 0.35
             adaptive-boost 0.0
             lens-distortion 0.28
         }
@@ -251,11 +225,11 @@ layer-rule {
             edge-thickness 0.22
             oklab-saturation 1.0
             fringing 0.4
-            edge-lighting 0.42
-            glow-weight 0.08
-            saturation 1.2
-            vibrancy 0.18
-            adaptive-dim 0.2
+            edge-lighting 0.38
+            glow-weight 0.06
+            saturation 1.15
+            vibrancy 0.0
+            adaptive-dim 0.35
             adaptive-boost 0.0
             lens-distortion 0.2
         }
@@ -391,7 +365,7 @@ window-rule {
 
     popups {
         geometry-corner-radius 12
-        opacity 0.72
+        opacity 0.86
         background-effect {
             blur false
             xray false
@@ -404,11 +378,11 @@ window-rule {
                 edge-thickness 0.28
                 oklab-saturation 1.0
                 fringing 0.55
-                edge-lighting 0.58
-                glow-weight 0.12
-                saturation 1.3
-                vibrancy 0.26
-                adaptive-dim 0.14
+                edge-lighting 0.5
+                glow-weight 0.08
+                saturation 1.2
+                vibrancy 0.0
+                adaptive-dim 0.35
                 adaptive-boost 0.0
                 lens-distortion 0.28
             }
@@ -431,8 +405,8 @@ window-rule {
     border {
         on
         width 1
-        active-color "#ffffff28"
-        inactive-color "#ffffff18"
+        active-color "#ffffff24"
+        inactive-color "#ffffff14"
     }
     background-effect {
         blur false
@@ -446,11 +420,11 @@ window-rule {
             edge-thickness 0.24
             oklab-saturation 1.0
             fringing 0.45
-            edge-lighting 0.5
-            glow-weight 0.08
-            saturation 1.25
-            vibrancy 0.2
-            adaptive-dim 0.14
+            edge-lighting 0.44
+            glow-weight 0.06
+            saturation 1.18
+            vibrancy 0.0
+            adaptive-dim 0.35
             adaptive-boost 0.0
             lens-distortion 0.22
         }
@@ -461,8 +435,8 @@ window-rule {
         spread 2
         offset x=0 y=16
         draw-behind-window false
-        color "#00000070"
-        inactive-color "#00000032"
+        color "#00000075"
+        inactive-color "#00000035"
     }
 }
 
