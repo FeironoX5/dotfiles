@@ -1,6 +1,6 @@
 # appearance
 font=SF Pro Display 11
-background-color=#14141899
+background-color=#1a1c2466
 text-color=#f2f2f5
 border-color=#ffffff1f
 border-size=1
@@ -38,6 +38,6 @@ default-timeout=3500
 border-color=#ffffff1f
 
 [urgency=critical]
-background-color=#261618b8
+background-color=#1a1c2466
 border-color=#d17a7a88
 default-timeout=0

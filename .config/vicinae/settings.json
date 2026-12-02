@@ -20,7 +20,7 @@
     }
   },
   "launcher_window": {
-    "opacity": 0.78,
+    "opacity": 0.90,
     "dim_around": false,
     "compact_mode": {
       "enabled": false
