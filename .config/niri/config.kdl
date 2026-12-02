@@ -1,3 +1,6 @@
+// ============================================================================
+// Startup
+// ============================================================================
 // spawn-at-startup "bash" "/home/glebkiva/scripts/niri_portal_startup.bash"
 spawn-at-startup "xwayland-satellite"
 // spawn-at-startup "niri-float-sticky" "-app-id" "io.github.focustimerhq.FocusTimer"
@@ -11,12 +14,14 @@ spawn-at-startup "keepassxc" "--keyfile" "/home/glebkiva/keys/keepassxckey" "/ho
 spawn-at-startup "happ"
 // spawn-at-startup "~/Applications/Sefirah-3.0.0-x64.AppImage"
 
+// ============================================================================
+// Input, Output & Cursor
+// ============================================================================
 input {
     // todo disable-power-key-handling
     // warp-mouse-to-focus mode="center-xy-always"
     // focus-follows-mouse
     mod-key "Super"
-
 
     keyboard {
         xkb {
@@ -30,10 +35,8 @@ input {
         tap
         dwt
         drag true
-        //
         accel-speed 0.02
         accel-profile "adaptive"
-        //
         natural-scroll
         scroll-method "two-finger"
         scroll-factor horizontal=1.0 vertical=0.7
@@ -53,7 +56,6 @@ workspace "anchor" {
     }
 }
 
-
 cursor {
     xcursor-theme "macOS"
     xcursor-size 23
@@ -68,6 +70,9 @@ cursor {
 //     }
 // }
 
+// ============================================================================
+// Keybinds
+// ============================================================================
 binds {
     F12 { switch-layout "next"; }
     XF86MonBrightnessUp { spawn-sh "brightnessctl set +10%"; }
@@ -77,7 +82,7 @@ binds {
         spawn-sh "dbus-send --session --type=method_call --dest=com.openwhispr.App /com/openwhispr/App com.openwhispr.App.Toggle";
     }
     // Mod+Minus { spawn-sh "handy --toggle-transcription"; }
-    //SS(}]}}}
+
     Mod+H cooldown-ms=70 { focus-window-up-or-column-left; }
     Mod+J cooldown-ms=70 { focus-workspace-down; }
     Mod+K cooldown-ms=70 { focus-workspace-up; }
@@ -86,26 +91,26 @@ binds {
     Mod+Shift+J repeat=false { move-window-down-or-to-workspace-down; }
     Mod+Shift+K repeat=false { move-window-up-or-to-workspace-up; }
     Mod+Shift+L repeat=false { consume-or-expel-window-right; }
-    //
+
     Alt+Tab repeat=false { spawn-sh "~/scripts/niri_switch.sh"; }
     Mod+Shift+M repeat=false { move-window-to-workspace "anchor"; }
     Mod+1 repeat=false { focus-workspace 3; }
     Mod+2 repeat=false { focus-workspace 4; }
     Mod+3 repeat=false { focus-workspace 5; }
     Mod+4 repeat=false { focus-workspace 6; }
-    //
+
     Mod+Q repeat=false { spawn "/usr/bin/ghostty"; }
     Mod+slash repeat=false { spawn-sh "~/.dotfiles/scripts/ai-sidebar.bash toggle"; }
     Mod+E repeat=false { spawn "helium"; }
     Mod+D repeat=false { spawn-sh "window_id=$(niri msg -j windows | jq -r --arg app_id 'chrome-dlgohinmglaoopaiplliaecdpmnepmga-Default' 'first(.[] | select(.app_id == $app_id) | .id)'); if [ -n \"$window_id\" ]; then niri msg action focus-window --id \"$window_id\"; else exec /opt/helium/helium-wrapper --profile-directory=Default --app-id=dlgohinmglaoopaiplliaecdpmnepmga; fi"; }
     Mod+C repeat=false { spawn-sh "window_id=$(niri msg -j windows | jq -r --arg app_id 'chrome-localhost__-Default' 'first(.[] | select(.app_id == $app_id) | .id)'); if [ -n \"$window_id\" ]; then niri msg action focus-window --id \"$window_id\"; else exec /opt/helium/helium-wrapper --profile-directory=Default --app=http://localhost:9080; fi"; }
     // Mod+D repeat=false { spawn-sh "flatpak run io.github.zhrexl.thisweekinmylife"; }
-    //
+
     Mod+W repeat=false { close-window; }
     Mod+F repeat=false { switch-preset-column-width; }
     Mod+Shift+F repeat=false { fullscreen-window; }
     Mod+P repeat=false { toggle-window-floating; }
-    //
+
     Mod+R repeat=false { spawn-sh "~/scripts/wallpaper-launcher.sh"; }
     Mod+Grave repeat=false { toggle-overview; }
     Mod+Escape repeat=false { spawn "hyprlock"; }
@@ -115,20 +120,23 @@ binds {
     Mod+M repeat=false { spawn-sh "/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=obsidian.sh --file-forwarding md.obsidian.Obsidian 'obsidian://open?vault=Personal'"; }
     Mod+V repeat=false { spawn-sh "vicinae vicinae://launch/clipboard/history"; }
     Mod+T repeat=false { spawn-sh "~/scripts/focus_toggle.sh"; }
-    //
+
     Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
 }
 
+// ============================================================================
+// Recent Windows (macOS Cmd+Tab style)
+// ============================================================================
 recent-windows {
     binds {
         Mod+Tab { next-window; }
     }
 
     highlight {
-        padding 15
-        corner-radius 8
+        padding 16
+        corner-radius 14
     }
 
     previews {
@@ -137,8 +145,11 @@ recent-windows {
     }
 }
 
+// ============================================================================
+// Layout — macOS spacing, hairline glass rim, soft elevation shadows
+// ============================================================================
 layout {
-    gaps 1
+    gaps 8
     always-center-single-column
     center-focused-column "never"
     // center-focused-column "on-overflow"
@@ -154,27 +165,28 @@ layout {
 
     default-column-width { proportion 0.99999; }
 
+    // Тонкая 1px стеклянная кромка (подпись тёмной темы macOS)
     border {
-        off
-        // on
-        // width 1
-        // active-gradient from="#a0a0a022" to="#373633ff" angle=45
-        // inactive-color "#37363355"
-        // urgent-color "#9b0000"
-    }
-
-    shadow {
         on
-        softness 60
-        spread 3
-        offset x=0 y=12
-        draw-behind-window true
-        color "#00000088"
-        inactive-color "#00000030"
+        width 1
+        active-gradient from="#ffffff38" to="#ffffff14" angle=45
+        inactive-color "#ffffff12"
+        urgent-color "#ff453a"
     }
 
     focus-ring {
         off
+    }
+
+    // Мягкая macOS-тень: draw-behind-window false, чтобы не затемнять стекло
+    shadow {
+        on
+        softness 45
+        spread 0
+        offset x=0 y=12
+        draw-behind-window false
+        color "#00000066"
+        inactive-color "#00000028"
     }
 
     struts {
@@ -184,49 +196,89 @@ layout {
         bottom 37
     }
 
+    // Индикатор вкладок в стиле iPadOS/macOS pill
     tab-indicator {
-        width 10
-        gap 2
-        length total-proportion=0.5
+        width 5
+        gap 4
+        length total-proportion=0.4
         position "bottom"
         place-within-column
-        active-color "#4c4e63"
-        inactive-color "#1b1c26"
+        active-color "#ffffffb0"
+        inactive-color "#ffffff33"
         corner-radius 3
         hide-when-single-tab
-        gaps-between-tabs 3
+        gaps-between-tabs 4
     }
 }
 
+// ============================================================================
+// Global Frosted Blur (macOS Vibrancy / NSVisualEffectView)
+// ============================================================================
 blur {
-    passes 3
-    offset 3
-    noise 0.03
-    saturation 5
+    passes 4
+    offset 3.0
+    noise 0.015
+    saturation 1.6
 }
 
+// ============================================================================
+// Layer Rules — Menu Bar, Dock, Spotlight, Backdrop
+// ============================================================================
+
+// Waybar — macOS Menu Bar
 layer-rule {
     match namespace="^waybar$"
     background-effect {
         blur true
-        noise 0.03
-        saturation 1.5
+        xray false
+        noise 0.015
+        saturation 1.6
     }
-    opacity 0.8
+    // Лучше поставить 1.0 и задать прозрачность фона в ~/.config/waybar/style.css,
+    // чтобы текст и иконки в баре оставались 100% чёткими.
+    opacity 0.9
 }
 
+// LavaLauncher — macOS Dock
 layer-rule {
     match namespace="^lhp.LavaLauncher$"
     background-effect {
         blur true
         xray false
-        noise 0.04
-        saturation 2.2
+        noise 0.02
+        saturation 1.8
     }
-    geometry-corner-radius 16
-    opacity 0.72
+    geometry-corner-radius 18
+    opacity 0.85
+    shadow {
+        on
+        softness 32
+        spread 0
+        offset x=0 y=8
+        color "#00000055"
+    }
 }
 
+// Vicinae — macOS Spotlight
+layer-rule {
+    match namespace="^vicinae$"
+    background-effect {
+        blur true
+        xray false
+        noise 0.02
+        saturation 1.6
+    }
+    geometry-corner-radius 16
+    shadow {
+        on
+        softness 50
+        spread 2
+        offset x=0 y=16
+        color "#00000070"
+    }
+}
+
+// AI Sidebar — без лишнего блюра и теней
 layer-rule {
     match namespace="^ai-chat$"
     opacity 1.0
@@ -238,64 +290,46 @@ layer-rule {
     }
 }
 
-layer-rule {
-    match namespace="^vicinae$"
-    background-effect {
-        blur true
-        noise 0.03
-        saturation 1.5
-    }
-}
-
-overview {
-    zoom 0.25
-    backdrop-color "#000"
-    workspace-shadow {
-        off
-    }
-}
+// Swaybg — живой фон в Overview (Mission Control)
 layer-rule {
     match namespace="^wallpaper$"
     place-within-backdrop true
+}
+
+overview {
+    zoom 0.35 // 0.25 компактнее, 0.45 ближе к Mission Control
+    backdrop-color "#000000"
+    workspace-shadow {
+        off
+    }
 }
 
 hotkey-overlay {
     skip-at-startup
 }
 
-
-
-// animations {
-//     window-open {
-//         duration-ms 500
-//         curve "ease-out-expo"
-//     }
-//     window-close {
-//         duration-ms 200
-//         curve "ease-out-quad"
-//     }
-
+// ============================================================================
+// Animations — macOS critically-damped springs
+// ============================================================================
 animations {
-    // macOS-like: slightly slower and springier than niri defaults
-    slowdown 0.5
+    // 1.0 — реальное время (0.5 ранее ускоряло все анимации вдвое)
+    slowdown 1.0
 
-    // Workspace switch — smooth spring like Spaces
+    // Spaces
     workspace-switch {
-        spring damping-ratio=1.0 stiffness=600 epsilon=0.0001
+        spring damping-ratio=1.0 stiffness=580 epsilon=0.0001
     }
 
-    // Window open — scale up from center + fade, like macOS app launch
+    // App launch: плавное масштабирование из центра + fade
     window-open {
-        duration-ms 280
+        duration-ms 250
         curve "cubic-bezier" 0.2 0.0 0.0 1.0
 
         custom-shader r"
             vec4 open_color(vec3 coords_geo, vec3 size_geo) {
-                // Scale up from 85% to 100% while fading in
                 float progress = niri_clamped_progress;
-                float scale = 0.85 + 0.15 * progress;
+                float scale = 0.88 + 0.12 * progress;
 
-                // Remap coords to simulate scale-from-center
                 vec2 center = vec2(0.5, 0.5);
                 vec2 coords = (coords_geo.xy - center) / scale + center;
 
@@ -305,22 +339,21 @@ animations {
                     color = texture2D(niri_tex_next, (niri_geo_to_tex_next * vec3(coords, 1.0)).xy);
                 }
 
-                // Fade in
                 color *= progress;
                 return color;
             }
         "
     }
 
-    // Window close — scale down + fade out, like macOS close
+    // Window close
     window-close {
-        duration-ms 200
+        duration-ms 190
         curve "cubic-bezier" 0.4 0.0 1.0 1.0
 
         custom-shader r"
             vec4 close_color(vec3 coords_geo, vec3 size_geo) {
                 float progress = niri_clamped_progress;
-                float scale = 1.0 - 0.15 * progress;
+                float scale = 1.0 - 0.12 * progress;
 
                 vec2 center = vec2(0.5, 0.5);
                 vec2 coords = (coords_geo.xy - center) / scale + center;
@@ -331,30 +364,25 @@ animations {
                     color = texture2D(niri_tex_curr, (niri_geo_to_tex_curr * vec3(coords, 1.0)).xy);
                 }
 
-                // Fade out
                 color *= (1.0 - progress);
                 return color;
             }
         "
     }
 
-    // Scrolling — fluid like macOS momentum scroll
     horizontal-view-movement {
-        spring damping-ratio=1.0 stiffness=600 epsilon=0.0001
+        spring damping-ratio=1.0 stiffness=580 epsilon=0.0001
     }
 
-    // Window movement within workspace
     window-movement {
-        spring damping-ratio=1.0 stiffness=600 epsilon=0.0001
+        spring damping-ratio=1.0 stiffness=580 epsilon=0.0001
     }
 
-    // Resize — snappy like macOS window resize
     window-resize {
         spring damping-ratio=1.0 stiffness=600 epsilon=0.0001
 
         custom-shader r"
             vec4 resize_color(vec3 coords_curr_geo, vec3 size_curr_geo) {
-                // Crossfade between old and new size
                 vec3 coords_next = niri_geo_to_tex_next * coords_curr_geo;
                 vec3 coords_curr = niri_geo_to_tex_curr * coords_curr_geo;
 
@@ -366,31 +394,73 @@ animations {
         "
     }
 
-    // Overview zoom — like macOS Mission Control
+    // Mission Control
     overview-open-close {
-        spring damping-ratio=1.0 stiffness=700 epsilon=0.0001
+        spring damping-ratio=1.0 stiffness=680 epsilon=0.0001
     }
 
-    // Config notifications — gentle bounce
     config-notification-open-close {
-        spring damping-ratio=0.7 stiffness=800 epsilon=0.001
+        spring damping-ratio=0.75 stiffness=780 epsilon=0.001
     }
 }
 
+// ============================================================================
+// Window Rules — базовые слои, затем семантика приложений
+// ============================================================================
+
+// 1. Базовое правило для всех окон:
+//    - углы 12px (рекомендация Lniri и стандарт macOS)
+//    - opacity 1.0, чтобы контент/текст были чёткими;
+//      приложения со своим альфа-каналом автоматически получат blur
 window-rule {
     open-fullscreen false
     open-maximized false
     clip-to-geometry true
-    geometry-corner-radius 7
+    geometry-corner-radius 12
+    draw-border-with-background false
+    opacity 1.0
     background-effect {
         blur true
         xray true
     }
-    opacity 0.9
+    // Скруглённые матовые контекстные меню (xdg-popup) в стиле macOS
+    popups {
+        geometry-corner-radius 10
+        background-effect {
+            xray false
+            blur true
+            noise 0.015
+            saturation 1.5
+        }
+    }
 }
+
+// 2. Базовое правило для всех плавающих окон:
+//    - более глубокая тень (эффект поднятого окна)
+//    - xray false: стекло/блюр реагирует на окна под ним, а не только на обои
+window-rule {
+    match is-floating=true
+    geometry-corner-radius 14
+    background-effect {
+        xray false
+    }
+    shadow {
+        on
+        softness 55
+        spread 2
+        offset x=0 y=16
+        draw-behind-window false
+        color "#00000075"
+        inactive-color "#00000035"
+    }
+}
+
+// --- Контент, код, заметки, мессенджеры (строго чёткий текст) ---------------
+
 window-rule {
     match app-id="obsidian"
     opacity 1.0
+    default-column-width { proportion 0.6; }
 }
 
 window-rule {
@@ -405,6 +475,7 @@ window-rule {
     default-column-width { proportion 0.6; }
 }
 
+// Zed: диалоги/сплэш без заголовка плавают снизу слева без фокуса
 window-rule {
     match app-id=r#"^dev\.zed\.Zed-Preview$"#
     open-floating true
@@ -414,6 +485,7 @@ window-rule {
     default-floating-position x=10 y=40 relative-to="bottom-left"
 }
 
+// Zed: основное окно с заголовком тайлится на всю ширину
 window-rule {
     match app-id=r#"^dev\.zed\.Zed-Preview$"# title=r#"^.+$"#
     default-column-width { proportion 0.99999; }
@@ -422,52 +494,34 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"^com\.mitchellh\.ghostty$"#
-    open-floating true
-    default-column-width { proportion 0.4; }
-    default-window-height { fixed 400; }
-    default-column-display "tabbed"
-    open-focused true
-    default-floating-position x=15 y=50 relative-to="bottom-right"
-
-    opacity 0.3
-
-    background-effect {
-        blur false
-        xray true
-        liquid-glass {
-            liquidity 0.8
-            refraction-strength 4.0
-            power-factor 3.5
-            refraction-power 1.5
-            glow-weight 0.0
-            edge-lighting 0.5
-            saturation 1.1
-            vibrancy 0.35
-            adaptive-dim 0.0
-            adaptive-boost 0.0
-            physical-refraction 0.0
-            lens-distortion 0.2
-            fringing 0.4
-        }
-    }
-}
-window-rule {
     match app-id="org.pwmt.zathura"
     default-column-width { proportion 0.4; }
     open-focused false
 }
 
 window-rule {
-    match app-id="io.github.focustimerhq.FocusTimer"
-    open-floating true
-    default-column-width { proportion 0.4; }
-    default-window-height { fixed 400; }
-    open-focused false
-    default-floating-position x=15 y=15 relative-to="top-right"
-    opacity 0.99999999999
-    geometry-corner-radius 16
+    match app-id="Todoist"
+    default-column-width { proportion 0.6; }
 }
+
+window-rule {
+    match app-id="io.github.zhrexl.thisweekinmylife"
+    default-column-width { proportion 0.4; }
+}
+
+window-rule {
+    match app-id="org.telegram.desktop"
+    default-column-width { proportion 0.6; }
+}
+
+// Buffer — лёгкий матовый скретчпад (при желании верни 1.0)
+window-rule {
+    match app-id="org.gnome.gitlab.cheywood.Buffer"
+    default-column-width { proportion 0.4; }
+    opacity 0.94
+}
+
+// --- Видео и медиа (без прозрачности и блюра) -------------------------------
 
 window-rule {
     match title="Картинка в картинке"
@@ -475,47 +529,100 @@ window-rule {
     default-column-width { fixed 300; }
     default-window-height { fixed 180; }
     default-floating-position x=15 y=20 relative-to="top-right"
+    geometry-corner-radius 12
+    opacity 1.0
+    background-effect {
+        blur false
+    }
 }
-// window-rule {
-//     match app-id="google-chrome"
-//     match title=r#"^.* • .*"#
-//     draw-border-with-background false
-
-//     border {
-//         off
-//     }
-//     default-floating-position x=15 y=50 relative-to="top-right"
-//     opacity 0.7
-//     open-floating true
-//     default-column-width { fixed 240; }
-//     default-window-height { fixed 335; }
-
-//     geometry-corner-radius 10
-//     shadow {
-//         off
-//     }
-// }
 
 window-rule {
-    match app-id="Todoist"
-    default-column-width { proportion 0.6; }
+    match app-id="^vlc$"
+    open-floating true
+    open-maximized false
+    default-column-width { proportion 0.5; }
+    default-window-height { proportion 0.5; }
+    opacity 1.0
+    background-effect {
+        blur false
+    }
 }
+
+// --- Liquid Glass и плавающие macOS-виджеты ---------------------------------
+
+// Ghostty — эталонный macOS Tahoe Liquid Glass (движок kwin-glass)
 window-rule {
-    match app-id="io.github.zhrexl.thisweekinmylife"
+    match app-id=r#"^com\.mitchellh\.ghostty$"#
+    open-floating true
     default-column-width { proportion 0.4; }
+    default-window-height { fixed 400; }
+    default-column-display "tabbed"
+    open-focused true
+    default-floating-position x=15 y=50 relative-to="bottom-right"
+    geometry-corner-radius 16
+    draw-border-with-background false
+
+    // ВАЖНО: поставь background-opacity = 0.25..0.35 в ~/.config/ghostty/config
+    // и оставь здесь opacity 1.0 — текст будет идеально чётким поверх стекла.
+    opacity 1.0
+
+    background-effect {
+        blur false
+        xray false
+        liquid-glass {
+            mode "kwin-glass"
+            refraction-strength 2.2
+            power-factor 5.0
+            refraction-bevel-intensity 10.0
+            refraction-offset-strength 8.0
+            edge-thickness 0.16
+            oklab-saturation 1.0
+            fringing 0.2
+            edge-lighting 0.5
+            glow-weight 0.25
+            saturation 1.15
+            vibrancy 0.3
+            adaptive-dim 0.15
+            adaptive-boost 0.1
+            lens-distortion 0.08
+        }
+    }
 }
+
+// FocusTimer — плавающий macOS-виджет (верхний правый угол)
 window-rule {
-    match app-id="obsidian"
-    default-column-width { proportion 0.6; }
-}
-window-rule {
-    match app-id="org.telegram.desktop"
-    default-column-width { proportion 0.6; }
-}
-window-rule {
-    match app-id="org.gnome.gitlab.cheywood.Buffer"
+    match app-id="io.github.focustimerhq.FocusTimer"
+    open-floating true
     default-column-width { proportion 0.4; }
+    default-window-height { fixed 400; }
+    open-focused false
+    default-floating-position x=15 y=15 relative-to="top-right"
+    geometry-corner-radius 18
+    opacity 0.92
+    background-effect {
+        blur true
+        xray false
+        noise 0.02
+        saturation 1.6
+    }
 }
+
+// Blanket — микшер звуков в стиле Control Center
+window-rule {
+    match title="Blanket"
+    open-floating true
+    geometry-corner-radius 16
+    opacity 0.92
+    background-effect {
+        blur true
+        xray false
+        noise 0.02
+        saturation 1.6
+    }
+}
+
+// --- Чистые HUD-оверлеи -----------------------------------------------------
+
 window-rule {
     match app-id="^gigatype$"
     open-floating true
@@ -537,23 +644,9 @@ window-rule {
         off
     }
 }
-window-rule {
-    match title="Blanket"
-    open-floating true
-}
 
-
-window-rule {
-    match app-id="^vlc$"
-
-    open-floating true
-    open-maximized false
-
-    default-column-width { proportion 0.5; }
-    default-window-height { proportion 0.5; }
-}
-prefer-no-csd true
+prefer-no-csd
 
 debug {
-	honor-xdg-activation-with-invalid-serial
+    honor-xdg-activation-with-invalid-serial
 }
