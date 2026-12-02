@@ -1,45 +1,41 @@
+# engine
 async-backend = epoll
 
+# font
 font-family = Ioskeley Mono
 font-size = 14
-
 font-feature = -calt
 font-feature = -liga
 font-feature = -dlig
 
+# window
+window-decoration = false
+gtk-titlebar = false
+window-theme = dark
+window-padding-x = 16
+window-padding-y = 12
+window-padding-balance = true
+window-padding-color = extend
+window-new-tab-position = end
+background-opacity = 0.80
+background-blur = false
+
+# behavior
 cursor-style = underline
 cursor-style-blink = false
 cursor-color = #e6edf3
-
-window-padding-x = 16
-window-padding-y = 12
-
-macos-titlebar-style = hidden
-
-window-theme = dark
-
-window-colorspace = display-p3
-
-window-new-tab-position = end
-
 shell-integration = zsh
 shell-integration-features = cursor,sudo,title
-
 scrollback-limit = 10000
-
 mouse-scroll-multiplier = 0.3
-
-macos-option-as-alt = left
-
 quit-after-last-window-closed = true
-
 confirm-close-surface = false
 
-
-background              = #0d1117
-foreground              = #e6edf3
-selection-background    = #264f78
-selection-foreground    = #e6edf3
+# colors
+background = #0e1014
+foreground = #e6edf3
+selection-background = #264f78
+selection-foreground = #e6edf3
 
 palette = 0=#484f58
 palette = 1=#ff7b72
@@ -59,21 +55,30 @@ palette = 13=#d2a8ff
 palette = 14=#56d4dd
 palette = 15=#cdd9e5
 
-
+# keybinds
 keybind = ctrl+k=scroll_page_lines:-3
 keybind = ctrl+j=scroll_page_lines:3
-
 keybind = alt+k=scroll_page_up
 keybind = alt+j=scroll_page_down
-
 keybind = alt+h=esc:b
 keybind = alt+l=esc:f
-
 keybind = alt+shift+k=jump_to_prompt:-1
 keybind = alt+shift+j=jump_to_prompt:1
 
 keybind = ctrl+shift+h=previous_tab
 keybind = ctrl+shift+l=next_tab
+keybind = alt+shift+h=move_tab:-1
+keybind = alt+shift+l=move_tab:1
+keybind = ctrl+shift+t=new_tab
+keybind = ctrl+shift+w=close_surface
+keybind = ctrl+shift+o=toggle_tab_overview
+
+keybind = ctrl+alt+h=goto_split:left
+keybind = ctrl+alt+j=goto_split:down
+keybind = ctrl+alt+k=goto_split:up
+keybind = ctrl+alt+l=goto_split:right
+keybind = alt+shift+v=new_split:right
+keybind = alt+shift+s=new_split:down
 
 keybind = ctrl+1=goto_tab:1
 keybind = ctrl+2=goto_tab:2

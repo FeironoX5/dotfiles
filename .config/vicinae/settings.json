@@ -20,10 +20,10 @@
     }
   },
   "launcher_window": {
-    "opacity": 0.72,
+    "opacity": 0.78,
     "dim_around": false,
     "compact_mode": {
-      "enabled": true
+      "enabled": false
     },
     "layer_shell": {
       "enabled": true

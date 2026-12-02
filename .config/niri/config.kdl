@@ -34,7 +34,7 @@ input {
 
 output "eDP-1" {
     mode "3072x1920@165.002"
-    variable-refresh-rate
+    variable-refresh-rate on-demand=true
     scale 1.8
 }
 
@@ -138,11 +138,11 @@ layout {
 
     shadow {
         on
-        softness 48
+        softness 45
         spread 0
         offset x=0 y=12
         draw-behind-window false
-        color "#00000066"
+        color "#00000060"
         inactive-color "#00000028"
     }
 
@@ -169,93 +169,97 @@ layout {
 
 // blur
 blur {
-    passes 4
-    offset 3.0
-    noise 0.015
-    saturation 1.55
+    passes 2
+    offset 1.5
+    noise 0.01
+    saturation 1.25
 }
 
 // layers
 layer-rule {
     match namespace="^waybar$"
-    background-effect {
-        blur true
-        xray false
-        noise 0.01
-        saturation 1.4
-    }
     opacity 1.0
+    background-effect {
+        blur false
+    }
 }
 
 layer-rule {
     match namespace="^lhp.LavaLauncher$"
+    geometry-corner-radius 16
+    opacity 1.0
     background-effect {
-        blur true
+        blur false
         xray false
-        noise 0.015
-        saturation 1.6
         liquid-glass {
             mode "kwin-glass"
-            refraction-strength 2.2
-            power-factor 5.0
-            refraction-bevel-intensity 10.0
-            refraction-offset-strength 8.0
+            refraction-strength 3.6
+            power-factor 4.0
+            refraction-bevel-intensity 12.0
+            refraction-offset-strength 10.0
             edge-thickness 0.18
             oklab-saturation 1.0
-            fringing 0.2
-            edge-lighting 0.55
-            glow-weight 0.28
+            fringing 0.3
+            edge-lighting 0.35
+            glow-weight 0.0
             saturation 1.15
-            vibrancy 0.3
-            adaptive-dim 0.15
-            adaptive-boost 0.1
-            lens-distortion 0.06
+            vibrancy 0.15
+            adaptive-dim 0.1
+            adaptive-boost 0.0
+            lens-distortion 0.12
         }
     }
-    geometry-corner-radius 18
-    opacity 0.85
-    shadow {
-        on
-        softness 36
-        spread 0
-        offset x=0 y=8
-        color "#00000060"
+}
+
+layer-rule {
+    match namespace="^notifications$"
+    geometry-corner-radius 16
+    opacity 1.0
+    background-effect {
+        blur false
+        xray false
+        liquid-glass {
+            mode "kwin-glass"
+            refraction-strength 3.4
+            power-factor 4.2
+            refraction-bevel-intensity 11.0
+            refraction-offset-strength 9.0
+            edge-thickness 0.16
+            oklab-saturation 1.0
+            fringing 0.25
+            edge-lighting 0.3
+            glow-weight 0.0
+            saturation 1.15
+            vibrancy 0.12
+            adaptive-dim 0.12
+            adaptive-boost 0.0
+            lens-distortion 0.1
+        }
     }
 }
 
 layer-rule {
     match namespace="^vicinae$"
     background-effect {
-        blur true
+        blur false
         xray false
-        noise 0.015
-        saturation 1.5
         liquid-glass {
             mode "kwin-glass"
-            refraction-strength 2.0
-            power-factor 5.5
-            refraction-bevel-intensity 9.0
-            refraction-offset-strength 7.0
-            edge-thickness 0.15
+            refraction-strength 3.2
+            power-factor 4.5
+            refraction-bevel-intensity 10.0
+            refraction-offset-strength 8.0
+            edge-thickness 0.14
             oklab-saturation 1.0
-            fringing 0.15
-            edge-lighting 0.5
-            glow-weight 0.25
+            fringing 0.2
+            edge-lighting 0.22
+            glow-weight 0.0
             saturation 1.1
-            vibrancy 0.25
-            adaptive-dim 0.22
-            adaptive-boost 0.08
-            lens-distortion 0.05
+            vibrancy 0.1
+            adaptive-dim 0.15
+            adaptive-boost 0.0
+            lens-distortion 0.08
         }
-    }
-    geometry-corner-radius 16
-    opacity 1.0
-    shadow {
-        on
-        softness 55
-        spread 2
-        offset x=0 y=18
-        color "#00000075"
     }
 }
 
@@ -385,62 +389,29 @@ window-rule {
     geometry-corner-radius 12
     draw-border-with-background false
     opacity 1.0
-}
-
-window-rule {
-    exclude title="Картинка в картинке"
-    exclude title="Picture-in-Picture"
-    exclude title="(?i)(сбер|sber)"
-    exclude app-id="(?i)sber"
-    exclude app-id="^gigatype$"
-    exclude app-id="^vlc$"
-    exclude app-id=r#"^dev\.zed\.Zed-Preview$"# title="^$"
-
-    background-effect {
-        blur true
-        xray true
-        liquid-glass {
-            mode "kwin-glass"
-            refraction-strength 2.0
-            power-factor 5.5
-            refraction-bevel-intensity 9.0
-            refraction-offset-strength 7.0
-            edge-thickness 0.14
-            oklab-saturation 1.0
-            fringing 0.15
-            edge-lighting 0.45
-            glow-weight 0.22
-            saturation 1.12
-            vibrancy 0.25
-            adaptive-dim 0.18
-            adaptive-boost 0.08
-            lens-distortion 0.05
-        }
-    }
 
     popups {
         geometry-corner-radius 12
+        opacity 0.88
         background-effect {
-            blur true
+            blur false
             xray false
-            noise 0.015
-            saturation 1.5
             liquid-glass {
                 mode "kwin-glass"
-                refraction-strength 2.0
-                power-factor 5.0
-                refraction-bevel-intensity 9.0
-                refraction-offset-strength 7.0
+                refraction-strength 3.2
+                power-factor 4.5
+                refraction-bevel-intensity 10.0
+                refraction-offset-strength 8.0
                 edge-thickness 0.16
                 oklab-saturation 1.0
-                fringing 0.15
-                edge-lighting 0.5
-                glow-weight 0.25
+                fringing 0.25
+                edge-lighting 0.28
+                glow-weight 0.0
                 saturation 1.15
-                vibrancy 0.25
-                adaptive-dim 0.2
-                adaptive-boost 0.08
-                lens-distortion 0.05
+                vibrancy 0.12
+                adaptive-dim 0.12
+                adaptive-boost 0.0
+                lens-distortion 0.08
             }
         }
     }
@@ -452,41 +423,72 @@ window-rule {
     exclude title="Picture-in-Picture"
     exclude title="(?i)(сбер|sber)"
     exclude app-id="(?i)sber"
-    exclude app-id="^gigatype$"
     exclude app-id="^vlc$"
+    exclude app-id="^gigatype$"
     exclude app-id=r#"^dev\.zed\.Zed-Preview$"# title="^$"
 
     geometry-corner-radius 16
+    opacity 0.88
     background-effect {
+        blur false
         xray false
+        liquid-glass {
+            mode "kwin-glass"
+            refraction-strength 3.6
+            power-factor 4.0
+            refraction-bevel-intensity 12.0
+            refraction-offset-strength 10.0
+            edge-thickness 0.18
+            oklab-saturation 1.0
+            fringing 0.3
+            edge-lighting 0.35
+            glow-weight 0.0
+            saturation 1.15
+            vibrancy 0.12
+            adaptive-dim 0.1
+            adaptive-boost 0.0
+            lens-distortion 0.12
+        }
     }
     shadow {
         on
-        softness 55
+        softness 50
         spread 2
         offset x=0 y=16
         draw-behind-window false
-        color "#00000075"
-        inactive-color "#00000035"
+        color "#00000070"
+        inactive-color "#00000032"
     }
 }
 
 window-rule {
-    match app-id="obsidian"
-    opacity 1.0
-    default-column-width { proportion 0.6; }
-}
-
-window-rule {
-    match app-id="chrome-dlgohinmglaoopaiplliaecdpmnepmga-Default"
-    opacity 1.0
+    match app-id=r#"^com\.mitchellh\.ghostty$"#
+    open-floating true
     default-column-width { proportion 0.4; }
+    default-window-height { fixed 400; }
+    default-column-display "tabbed"
+    open-focused true
+    default-floating-position x=15 y=50 relative-to="bottom-right"
+    opacity 1.0
 }
 
 window-rule {
-    match app-id="chrome-localhost__-Default"
-    opacity 1.0
-    default-column-width { proportion 0.6; }
+    match app-id="io.github.focustimerhq.FocusTimer"
+    open-floating true
+    default-column-width { proportion 0.4; }
+    default-window-height { fixed 400; }
+    open-focused false
+    default-floating-position x=15 y=15 relative-to="top-right"
+}
+
+window-rule {
+    match title="Blanket"
+    open-floating true
+}
+
+window-rule {
+    match app-id="org.gnome.gitlab.cheywood.Buffer"
+    default-column-width { proportion 0.4; }
 }
 
 window-rule {
@@ -503,83 +505,28 @@ window-rule {
     default-column-width { proportion 0.99999; }
     open-floating false
     open-focused true
+    tiled-state true
 }
 
 window-rule {
-    match app-id=r#"^com\.mitchellh\.ghostty$"#
-    open-floating true
-    default-column-width { proportion 0.4; }
-    default-window-height { fixed 400; }
-    default-column-display "tabbed"
-    open-focused true
-    default-floating-position x=15 y=50 relative-to="bottom-right"
-    geometry-corner-radius 16
-    opacity 1.0
+    match app-id="obsidian"
+    default-column-width { proportion 0.6; }
+}
 
-    background-effect {
-        blur false
-        xray false
-        liquid-glass {
-            mode "kwin-glass"
-            refraction-strength 2.3
-            power-factor 5.0
-            refraction-bevel-intensity 11.0
-            refraction-offset-strength 8.5
-            edge-thickness 0.16
-            oklab-saturation 1.0
-            fringing 0.22
-            edge-lighting 0.55
-            glow-weight 0.28
-            saturation 1.15
-            vibrancy 0.3
-            adaptive-dim 0.14
-            adaptive-boost 0.1
-            lens-distortion 0.08
-        }
-    }
+window-rule {
+    match app-id="chrome-dlgohinmglaoopaiplliaecdpmnepmga-Default"
+    default-column-width { proportion 0.4; }
+}
+
+window-rule {
+    match app-id="chrome-localhost__-Default"
+    default-column-width { proportion 0.6; }
 }
 
 window-rule {
     match app-id="org.pwmt.zathura"
     default-column-width { proportion 0.4; }
     open-focused false
-}
-
-window-rule {
-    match app-id="io.github.focustimerhq.FocusTimer"
-    open-floating true
-    default-column-width { proportion 0.4; }
-    default-window-height { fixed 400; }
-    open-focused false
-    default-floating-position x=15 y=15 relative-to="top-right"
-    geometry-corner-radius 18
-    opacity 0.88
-}
-
-window-rule {
-    match title="Картинка в картинке"
-    open-floating true
-    default-column-width { fixed 300; }
-    default-window-height { fixed 180; }
-    default-floating-position x=15 y=20 relative-to="top-right"
-    geometry-corner-radius 12
-    opacity 1.0
-    background-effect {
-        blur false
-    }
-}
-
-window-rule {
-    match title="Picture-in-Picture"
-    open-floating true
-    default-column-width { fixed 300; }
-    default-window-height { fixed 180; }
-    default-floating-position x=15 y=20 relative-to="top-right"
-    geometry-corner-radius 12
-    opacity 1.0
-    background-effect {
-        blur false
-    }
 }
 
 window-rule {
@@ -598,9 +545,35 @@ window-rule {
 }
 
 window-rule {
-    match app-id="org.gnome.gitlab.cheywood.Buffer"
-    default-column-width { proportion 0.4; }
-    opacity 0.92
+    match title="Картинка в картинке"
+    match title="Picture-in-Picture"
+    open-floating true
+    default-column-width { fixed 300; }
+    default-window-height { fixed 180; }
+    default-floating-position x=15 y=20 relative-to="top-right"
+    geometry-corner-radius 12
+    opacity 1.0
+    background-effect {
+        blur false
+    }
+}
+
+window-rule {
+    match app-id="^vlc$"
+    open-floating true
+    open-maximized false
+    default-column-width { proportion 0.5; }
+    default-window-height { proportion 0.5; }
+    opacity 1.0
+    variable-refresh-rate true
+    background-effect {
+        blur false
+    }
+}
+
+window-rule {
+    match app-id="^steam_app_"
+    variable-refresh-rate true
 }
 
 window-rule {
@@ -622,25 +595,6 @@ window-rule {
     }
     border {
         off
-    }
-}
-
-window-rule {
-    match title="Blanket"
-    open-floating true
-    geometry-corner-radius 16
-    opacity 0.88
-}
-
-window-rule {
-    match app-id="^vlc$"
-    open-floating true
-    open-maximized false
-    default-column-width { proportion 0.5; }
-    default-window-height { proportion 0.5; }
-    opacity 1.0
-    background-effect {
-        blur false
     }
 }
 

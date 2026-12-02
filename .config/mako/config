@@ -1,31 +1,43 @@
-# Appearance
-font=JetBrainsMono Nerd Font 12
-background-color=#1e1e2e
-text-color=#cdd6f4
-border-color=#89b4fa
-border-size=2
-border-radius=10
+# appearance
+font=SF Pro Display 11
+background-color=#14141899
+text-color=#f2f2f5
+border-color=#ffffff1f
+border-size=1
+border-radius=16
+progress-color=over #ffffff44
+markup=1
+format=<b>%s</b>\n%b
 
-# Position & size
-width=400
-height=150
-margin=10
-padding=15
+# layout
+layer=overlay
+anchor=top-right
+width=360
+height=130
+outer-margin=14
+margin=0
+padding=12,14
 
-# Behavior
+# behavior
+max-visible=3
+sort=-time
 default-timeout=5000
 ignore-timeout=0
 icons=1
-max-icon-size=64
+max-icon-size=40
+icon-location=left
+icon-path=/home/glebkiva/.local/share/icons/Colloid:/home/glebkiva/.local/share/icons/Colloid-Light:/home/glebkiva/.local/share/icons/hicolor:/home/glebkiva/.local/share/flatpak/exports/share/icons/hicolor:/usr/share/icons/hicolor:/usr/share/pixmaps
 group-by=app-name
 
-# Urgency
+# urgency
 [urgency=low]
-border-color=#7f849c
+border-color=#ffffff14
+default-timeout=3500
 
 [urgency=normal]
-border-color=#89b4fa
+border-color=#ffffff1f
 
 [urgency=critical]
-border-color=#f38ba8
+background-color=#261618b8
+border-color=#d17a7a88
 default-timeout=0
