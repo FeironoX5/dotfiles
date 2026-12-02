@@ -1,13 +1,13 @@
 # appearance
 font=SF Pro Text 11
 background-color=#111114c2
-text-color=#c8c8d0
+text-color=#e8e8ee
 border-color=#ffffff14
 border-size=1
 border-radius=22
 progress-color=over #ffffff24
 markup=1
-format=<span weight="semibold" size="116%" foreground="#f5f5f7">%s</span>\n<span foreground="#c8c8d0">%b</span>
+format=<b><big>%s</big></b>\n%b
 
 # layout
 layer=overlay

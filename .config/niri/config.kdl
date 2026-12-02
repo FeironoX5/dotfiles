@@ -185,33 +185,6 @@ layer-rule {
 }
 
 layer-rule {
-    match namespace="^lhp.LavaLauncher$"
-    geometry-corner-radius 18
-    opacity 1.0
-    background-effect {
-        blur false
-        xray false
-        liquid-glass {
-            mode "kwin-glass"
-            refraction-strength 5.2
-            power-factor 2.5
-            refraction-bevel-intensity 18.0
-            refraction-offset-strength 16.0
-            edge-thickness 0.24
-            oklab-saturation 1.0
-            fringing 0.45
-            edge-lighting 0.52
-            glow-weight 0.08
-            saturation 1.25
-            vibrancy 0.16
-            adaptive-dim 0.14
-            adaptive-boost 0.0
-            lens-distortion 0.24
-        }
-    }
-}
-
-layer-rule {
     match namespace="^notifications$"
     geometry-corner-radius 22
     opacity 1.0
