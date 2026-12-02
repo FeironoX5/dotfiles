@@ -17,7 +17,7 @@
    "font": {
       "normal": {
          "family": "SF Pro Text",
-         "size": 12
+         "size": 10
       }
    },
    "theme": {
@@ -30,8 +30,11 @@
          "icon_theme": "Adwaita"
       }
    },
+   "telemetry": {
+      "system_info": false
+   },
    "launcher_window": {
-      "opacity": 0.82,
+      "opacity": 0.84,
       "client_side_decorations": {
          "enabled": true,
          "rounding": 16,

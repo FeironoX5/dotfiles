@@ -16,7 +16,7 @@ window-padding-x = 16
 window-padding-y = 12
 window-padding-balance = true
 window-new-tab-position = end
-background-opacity = 0.82
+background-opacity = 0.84
 background-blur = false
 
 # behavior
@@ -31,8 +31,8 @@ quit-after-last-window-closed = true
 confirm-close-surface = false
 
 # colors
-background = #121215
-foreground = #e6edf3
+background = #080808
+foreground = #bfbdb6
 selection-background = #264f78
 selection-foreground = #e6edf3
 

@@ -1,13 +1,13 @@
 # appearance
-font=SF Pro Text 11
-background-color=#111114c2
-text-color=#e8e8ee
-border-color=#ffffff14
+font=SF Pro Text 9
+background-color=#0808088f
+text-color=#8a8986
+border-color=#ffffff2b
 border-size=1
-border-radius=22
-progress-color=over #ffffff24
+border-radius=20
+progress-color=over #3e3e3ebf
 markup=1
-format=<b><big>%s</big></b>\n%b
+format=<span foreground="#bfbdb6"><b><big>%s</big></b></span>\n%b
 
 # layout
 layer=overlay
@@ -30,14 +30,15 @@ icon-path=/home/glebkiva/.local/share/icons/Colloid:/home/glebkiva/.local/share/
 group-by=app-name
 
 # urgency
+
 [urgency=low]
-border-color=#ffffff0d
+border-color=#26262673
 default-timeout=3500
 
 [urgency=normal]
-border-color=#ffffff14
+border-color=#262626bf
 
 [urgency=critical]
-background-color=#241416d4
-border-color=#d17a7a55
+background-color=#432728db
+border-color=#ef71778c
 default-timeout=0

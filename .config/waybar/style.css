@@ -1,14 +1,14 @@
 /* colors */
-@define-color bg-color #161618;
-@define-color edge-color rgba(255, 255, 255, 0.08);
-@define-color pill-hover #28282c;
-@define-color pill-active #3a3a40;
-@define-color t-active-color #f5f5f7;
-@define-color t-hover-color #c8c8d0;
-@define-color t-color #8e8e93;
-@define-color t-green #8fd19e;
-@define-color t-orange #d9a773;
-@define-color t-red #d17a7a;
+@define-color bg-color #121212;
+@define-color edge-color #262626;
+@define-color pill-hover #262626;
+@define-color pill-active #3e3e3e;
+@define-color t-active-color #bfbdb6;
+@define-color t-hover-color #8a8986;
+@define-color t-color #696a6a;
+@define-color t-green #aad84c;
+@define-color t-orange #feb454;
+@define-color t-red #ef7177;
 
 /* general */
 * {
@@ -20,14 +20,14 @@
 }
 
 tooltip {
-    background: rgba(28, 28, 32, 0.94);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #1e1e1e;
+    border: 1px solid #262626;
     border-radius: 10px;
 }
 
 tooltip label {
     color: @t-active-color;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 400;
     margin: 6px 10px;
 }
@@ -73,7 +73,7 @@ tooltip label {
 #window {
     margin-top: 6px;
     margin-bottom: 20px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     color: @t-active-color;
 }
