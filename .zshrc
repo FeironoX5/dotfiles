@@ -166,3 +166,4 @@ export PATH="/home/glebkiva/.kimi-code/bin:$PATH"
 export PATH="$PATH":"$HOME/.pub-cache/bin"
 alias twain='flatpak run io.github.andunieee.twain'
 alias td='twain --difftool'
+alias pia='pi --agent-dir "$HOME/.pi/profiles/a/agent"'

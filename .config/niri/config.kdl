@@ -155,11 +155,12 @@ layout {
     default-column-width { proportion 0.99999; }
 
     border {
-        on
-        width 1
-        active-gradient from="#a0a0a022" to="#373633ff" angle=45
-        inactive-color "#37363355"
-        urgent-color "#9b0000"
+        off
+        // on
+        // width 1
+        // active-gradient from="#a0a0a022" to="#373633ff" angle=45
+        // inactive-color "#37363355"
+        // urgent-color "#9b0000"
     }
 
     shadow {
@@ -421,13 +422,35 @@ window-rule {
 }
 
 window-rule {
-    match app-id="ghostty"
+    match app-id=r#"^com\.mitchellh\.ghostty$"#
     open-floating true
     default-column-width { proportion 0.4; }
     default-window-height { fixed 400; }
     default-column-display "tabbed"
     open-focused true
     default-floating-position x=15 y=50 relative-to="bottom-right"
+
+    opacity 0.3
+
+    background-effect {
+        blur false
+        xray true
+        liquid-glass {
+            liquidity 0.8
+            refraction-strength 4.0
+            power-factor 3.5
+            refraction-power 1.5
+            glow-weight 0.0
+            edge-lighting 0.5
+            saturation 1.1
+            vibrancy 0.35
+            adaptive-dim 0.0
+            adaptive-boost 0.0
+            physical-refraction 0.0
+            lens-distortion 0.2
+            fringing 0.4
+        }
+    }
 }
 window-rule {
     match app-id="org.pwmt.zathura"
@@ -495,29 +518,21 @@ window-rule {
 }
 window-rule {
     match app-id="^gigatype$"
-
     open-floating true
-    open-focused true
-
-    // Центр экрана, верхняя часть рабочей области.
+    open-focused false
     default-floating-position x=0 y=12 relative-to="top"
-
     opacity 1.0
     draw-border-with-background false
-    geometry-corner-radius 7
     clip-to-geometry true
-
     background-effect {
         blur false
         xray false
         noise 0.0
         saturation 1.0
     }
-
     shadow {
         off
     }
-
     border {
         off
     }
@@ -527,16 +542,7 @@ window-rule {
     open-floating true
 }
 
-window-rule {
-    match app-id="io.github.tanaybhomia.Whisp"
-    geometry-corner-radius 15
-    open-focused true
-    open-floating true
-    default-floating-position x=0 y=250 relative-to="top"
-    default-window-height { proportion 0.5; }
-    default-column-width { proportion 0.6; }
-    opacity 0.99999
-}
+
 window-rule {
     match app-id="^vlc$"
 

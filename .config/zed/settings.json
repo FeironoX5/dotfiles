@@ -215,6 +215,7 @@
   // GIT
   // =========================================================
   "git": {
+    "diff_base": "default_branch",
     "inline_blame": {
       "enabled": true,
       "delay_ms": 500,
