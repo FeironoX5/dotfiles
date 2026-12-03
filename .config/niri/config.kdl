@@ -429,6 +429,7 @@ window-rule {
     match is-floating=true
     exclude title="Картинка в картинке"
     exclude title="Picture-in-Picture"
+    exclude title="Picture in picture"
     exclude title="(?i)(сбер|sber)"
     exclude app-id="(?i)sber"
     exclude app-id="^vlc$"
@@ -566,10 +567,12 @@ window-rule {
 window-rule {
     match title="Картинка в картинке"
     match title="Picture-in-Picture"
+    match title="Picture in picture"
     open-floating true
     default-column-width { fixed 300; }
     default-window-height { fixed 180; }
     default-floating-position x=15 y=20 relative-to="top-right"
+    open-focused false
     geometry-corner-radius 12
     opacity 1.0
     background-effect {
