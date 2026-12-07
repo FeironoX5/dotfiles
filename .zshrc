@@ -58,24 +58,52 @@ zstyle ':completion:*' cache-path ~/.zsh/cache
 # proof: pty-тест `cd <TAB>` → список каталогов; `cd scripts/<TAB>` → пусто
 #        (в ~/scripts нет подкаталогов); mtime дампа между стартами неизменен.
 
-# --- P6. Клавиши: vim-навигация ctrl/alt, как в Zed ---------------------------
-# Zed keymap: ctrl-h/j/k/l = движение, ctrl-alt-h/l = слово, ctrl-j/k = меню.
-# В терминале строка однострочная, поэтому повторяем именно ту схему.
-autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
-zle -N up-line-or-beginning-search
-zle -N down-line-or-beginning-search
+# --- P6. Клавиши: vim-навигация по схеме Zed --------------------------------
+# Сверено с ~/.dotfiles/.config/zed/keymap.json:
+#   alt-h/l          = pane::ActivatePrevious/NextItem  -> слово назад/вперёд
+#   ctrl-h/l         = editor::MoveTo{Previous,Next}Subword -> слово назад/вперёд
+#   ctrl-alt-h/l     = editor::MoveTo{PreviousWordStart,NextWordEnd} -> по словам
+#   ctrl-j/k         = menu::SelectNext/Previous -> меню автодополнения
+#   ctrl-w           = editor::SelectAroundDelimiters -> удалить слово назад
+# Стрелки ОБЯЗАНЫ быть select-виджетами: vi-backward-char в insert-режиме
+# ведёт себя как удаление (это и был «<- работает как backspace»).
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search menu-select
+
 bindkey '^[[A' up-line-or-beginning-search
 bindkey '^[[B' down-line-or-beginning-search
+bindkey '^[[C' forward-char
+bindkey '^[[D' backward-char
 bindkey '^[[H' beginning-of-line
 bindkey '^[[F' end-of-line
-# слова: ctrl+alt+l/h (как в Zed) и привычные alt+l/h (emacs-стиль)
-bindkey '^[[1;3C' forward-word    # alt+right
-bindkey '^[[1;3D' backward-word   # alt+left
-bindkey '^[[1;5C' forward-word    # ctrl+right
-bindkey '^[[1;5D' backward-word   # ctrl+left
-bindkey '^[l'     forward-word    # alt+l
-bindkey '^[h'     backward-word   # alt+h
-# Vim normal-mode: Esc + h/j/k/l, затем i/a — как в редактировании Zed
+bindkey '^[OH' beginning-of-line
+bindkey '^[OF' end-of-line
+bindkey '^[[3~' delete-char
+bindkey '^[[1~' beginning-of-line
+bindkey '^[[4~' end-of-line
+
+# Слова: alt-h/l (как alt-h/l = предыдущий/следующий элемент в Zed),
+# ctrl-h/l (subword), плюс привычные ctrl/alt+стрелки.
+bindkey '^[h' backward-word
+bindkey '^[l' forward-word
+bindkey '^[[1;3D' backward-word
+bindkey '^[[1;3C' forward-word
+bindkey '^[[1;5D' backward-word
+bindkey '^[[1;5C' forward-word
+
+# Меню автодополнения: ctrl-j/k листают, как menu::SelectNext/Previous.
+# ctrl-k безопасен; ctrl-j в терминале = Enter, поэтому вставку оставляем Enter.
+bindkey '^K' menu-select
+bindkey -M menuselect '^K' menu-select-previous-or-exit
+bindkey -M menuselect '^N' menu-select-next-or-exit
+bindkey -M menuselect '^P' menu-select-previous-or-exit
+
+# Правка строки: ctrl-w — слово назад (Zed ctrl-w), ctrl-u — вся строка,
+# ctrl-h — по-прежнему backspace (это стандарт терминала, не курсор).
+bindkey '^W' backward-kill-word
+bindkey '^U' kill-whole-line
+bindkey '^?' backward-delete-char
+
+# Vim normal-mode: Esc + h/j/k/l/w/b/e/0/$ — как в редакторе Zed.
 bindkey -M vicmd 'h' vi-backward-char
 bindkey -M vicmd 'j' down-line-or-beginning-search
 bindkey -M vicmd 'k' up-line-or-beginning-search
@@ -85,9 +113,7 @@ bindkey -M vicmd 'b' vi-backward-word
 bindkey -M vicmd 'e' vi-forward-end-of-word
 bindkey -M vicmd '0' vi-beginning-of-line
 bindkey -M vicmd '$' vi-end-of-line
-# ctrl+h/l — отдать vim-движение, ctrl+b — delete word (bk: ^W был vi-kill-word)
-bindkey '^H' backward-delete-char
-# proof: pty-тест `cd scri` + Alt+l → курсор в конец слова; Esc+h/l двигает.
+# proof: `bindkey '^[[D'` → backward-char; pty-тест `echo abc` + <- не удаляет.
 
 # --- P7. Интеграции (typecraft: сразу после compinit, до плагинов) -----------
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
