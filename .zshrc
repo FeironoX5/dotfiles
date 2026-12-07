@@ -65,10 +65,12 @@ zstyle ':completion:*' cache-path ~/.zsh/cache
 #   ctrl-j/k     = menu::SelectNext/Previous           -> меню автодополнения
 #   ctrl-w       = SelectAroundDelimiters              -> удалить слово назад
 # Стрелки намеренно НЕ используются: вызов стрелки в истории — ctrl-p/ctrl-n.
-autoload -Uz up-line-or-beginning-search down-line-or-beginning-search menu-select
+# menu-select НЕ регистрируем руками: compinit сам делает
+# `zle -C menu-select .menu-select _main_complete`, а повторная регистрация
+# ломает `source ~/.zshrc` («invalid widget .menu-select»).
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
 zle -N up-line-or-beginning-search
 zle -N down-line-or-beginning-search
-zle -N menu-select
 
 # История и движение по строке — без стрелок.
 bindkey '^P' up-line-or-beginning-search      # Ctrl-P: назад по истории (префикс)
@@ -196,6 +198,16 @@ function caj() {
     echo "\`\`\`"
   done
 }
+
+# --- P13. cdr: подниматься вверх, пока в текущем каталоге нет .git --------------
+# `cd ..` повторяется до корня; останавливается, как только найден .git.
+cdr() {
+  while [[ ! -d .git && "$PWD" != "/" ]]; do
+    cd .. || return 1
+  done
+  [[ -d .git ]] || { echo "cdr: .git не найден, дошёл до /" >&2; return 1; }
+}
+# proof: `cd ~/docs/x && cdr && pwd` → корень репозитория выше по дереву.
 
 # --- P13. Алиасы (не менять — перенесены дословно) -----------------------------
 alias tp='topydo'
