@@ -49,6 +49,11 @@
       "material": "blur"
    },
    "providers": {
+      "@dagimg-dot/store.vicinae.wifi-commander": {
+         "preferences": {
+            "network-cli-tool": "nmcli"
+         }
+      },
       "snippets": {
          "preferences": {
             "enabled": true,

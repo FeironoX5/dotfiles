@@ -8,6 +8,7 @@ spawn-at-startup "waybar"
 spawn-sh-at-startup "XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland ~/.local/bin/type-hotkey-fix"
 spawn-at-startup "keepassxc" "--keyfile" "/home/glebkiva/keys/keepassxckey" "/home/glebkiva/Passwords.kdbx" "--minimized"
 spawn-at-startup "happ"
+spawn-at-startup "niri-float-sticky" "-title" "^(Картинка в картинке|Picture-in-Picture|Picture in picture)$"
 
 // input and output
 input {

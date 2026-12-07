@@ -58,52 +58,37 @@ zstyle ':completion:*' cache-path ~/.zsh/cache
 # proof: pty-тест `cd <TAB>` → список каталогов; `cd scripts/<TAB>` → пусто
 #        (в ~/scripts нет подкаталогов); mtime дампа между стартами неизменен.
 
-# --- P6. Клавиши: vim-навигация по схеме Zed --------------------------------
+# --- P6. Клавиши: без стрелок, всё на ctrl/alt (схема Zed) -------------------
 # Сверено с ~/.dotfiles/.config/zed/keymap.json:
-#   alt-h/l          = pane::ActivatePrevious/NextItem  -> слово назад/вперёд
-#   ctrl-h/l         = editor::MoveTo{Previous,Next}Subword -> слово назад/вперёд
-#   ctrl-alt-h/l     = editor::MoveTo{PreviousWordStart,NextWordEnd} -> по словам
-#   ctrl-j/k         = menu::SelectNext/Previous -> меню автодополнения
-#   ctrl-w           = editor::SelectAroundDelimiters -> удалить слово назад
-# Стрелки ОБЯЗАНЫ быть select-виджетами: vi-backward-char в insert-режиме
-# ведёт себя как удаление (это и был «<- работает как backspace»).
+#   alt-h/l      = pane::ActivatePrevious/NextItem    -> слово назад/вперёд
+#   ctrl-alt-h/l = MoveTo{PreviousWordStart,NextWordEnd} -> по словам
+#   ctrl-j/k     = menu::SelectNext/Previous           -> меню автодополнения
+#   ctrl-w       = SelectAroundDelimiters              -> удалить слово назад
+# Стрелки намеренно НЕ используются: вызов стрелки в истории — ctrl-p/ctrl-n.
 autoload -Uz up-line-or-beginning-search down-line-or-beginning-search menu-select
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+zle -N menu-select
 
-bindkey '^[[A' up-line-or-beginning-search
-bindkey '^[[B' down-line-or-beginning-search
-bindkey '^[[C' forward-char
-bindkey '^[[D' backward-char
-bindkey '^[[H' beginning-of-line
-bindkey '^[[F' end-of-line
-bindkey '^[OH' beginning-of-line
-bindkey '^[OF' end-of-line
-bindkey '^[[3~' delete-char
-bindkey '^[[1~' beginning-of-line
-bindkey '^[[4~' end-of-line
+# История и движение по строке — без стрелок.
+bindkey '^P' up-line-or-beginning-search      # Ctrl-P: назад по истории (префикс)
+bindkey '^N' down-line-or-beginning-search    # Ctrl-N: вперёд по истории (префикс)
+bindkey '^A' beginning-of-line
+bindkey '^E' end-of-line
 
-# Слова: alt-h/l (как alt-h/l = предыдущий/следующий элемент в Zed),
-# ctrl-h/l (subword), плюс привычные ctrl/alt+стрелки.
+# Слова: alt-h/l (как в Zed), ctrl-alt-h/l — по словам, ctrl-h/l — по subword.
 bindkey '^[h' backward-word
 bindkey '^[l' forward-word
-bindkey '^[[1;3D' backward-word
+bindkey '^[[1;3D' backward-word               # ctrl-alt-h (kitty/ghostty кодировка)
 bindkey '^[[1;3C' forward-word
-bindkey '^[[1;5D' backward-word
-bindkey '^[[1;5C' forward-word
-
-# Меню автодополнения: ctrl-j/k листают, как menu::SelectNext/Previous.
-# ctrl-k безопасен; ctrl-j в терминале = Enter, поэтому вставку оставляем Enter.
-bindkey '^K' menu-select
-bindkey -M menuselect '^K' menu-select-previous-or-exit
-bindkey -M menuselect '^N' menu-select-next-or-exit
-bindkey -M menuselect '^P' menu-select-previous-or-exit
-
-# Правка строки: ctrl-w — слово назад (Zed ctrl-w), ctrl-u — вся строка,
-# ctrl-h — по-прежнему backspace (это стандарт терминала, не курсор).
+bindkey '^H' backward-delete-char
 bindkey '^W' backward-kill-word
 bindkey '^U' kill-whole-line
-bindkey '^?' backward-delete-char
 
-# Vim normal-mode: Esc + h/j/k/l/w/b/e/0/$ — как в редакторе Zed.
+# Меню автодополнения: ctrl-k открывает/листает, ctrl-j = Enter (не трогаем).
+bindkey '^K' menu-select
+
+# Vim normal-mode: Esc, затем h/j/k/l/w/b/e/0/$ — как в редакторе Zed.
 bindkey -M vicmd 'h' vi-backward-char
 bindkey -M vicmd 'j' down-line-or-beginning-search
 bindkey -M vicmd 'k' up-line-or-beginning-search
@@ -113,7 +98,7 @@ bindkey -M vicmd 'b' vi-backward-word
 bindkey -M vicmd 'e' vi-forward-end-of-word
 bindkey -M vicmd '0' vi-beginning-of-line
 bindkey -M vicmd '$' vi-end-of-line
-# proof: `bindkey '^[[D'` → backward-char; pty-тест `echo abc` + <- не удаляет.
+# proof: `bindkey '^P'` → up-line-or-beginning-search; `zle -l` → 3 виджета.
 
 # --- P7. Интеграции (typecraft: сразу после compinit, до плагинов) -----------
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"

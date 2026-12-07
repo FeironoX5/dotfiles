@@ -1,5 +1,6 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 palette = "catppuccin_mocha"
+add_newline = false
 
 # catppuccin/starship: palette tables must be defined AFTER the `palette =` line.
 [palettes.catppuccin_mocha]
