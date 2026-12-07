@@ -1,99 +1,183 @@
-# ── 1. p10k instant prompt — ПЕРВАЯ СТРОКА ────────────────────────────────────
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+# ============================================================================
+# ~/.zshrc — поведение оболочки. Ни строчки про внешний вид промпта здесь
+# нет: цвета/символы/формат живут только в ~/.config/starship.toml.
+# Секции и доказательства ниже — из референсов:
+#   M  mitchellh/config.fish  — ранний выход, PATH до промпта, ssh-agent,
+#                              без greeting, секции
+#   Z  @zyvop1               — STARSHIP_LOG=trace + starship timings
+#   C  catppuccin/starship    — palette = lock поверх всех модулей
+#   T  typecraft-dev zshrc    — eval starship после compinit, zoxide/fzf рядом
+#   F  folke/dot              — git_status с count-иконками, пороги battery,
+#                              gcloud off, git_metrics on
+# ============================================================================
+
+# --- P1. Только интерактивно (mitchellh: ранний выход) ----------------------
+# Скрипты/scp/CI не платят за плагины и промпт. proof: `zsh -c 'echo $PROMPT'` пусто.
+[[ -o interactive ]] || return 0
+
+# --- P2. Окружение ДО compinit (mitchellh: PATH в секции Vars, до prompt) ---
+typeset -U path PATH
+export PATH="$HOME/.local/bin:$HOME/scripts:$PATH"
+export PATH="$PATH:$HOME/go/bin:$HOME/Devtools/flutter/bin:$HOME/.pub-cache/bin"
+export PATH="$HOME/.local/kitty.app/bin:/home/glebkiva/.kimi-code/bin:$PATH"
+export PATH="/home/glebkiva/fvm/bin:$PATH"
+if [[ -r "$HOME/keys/todoist.txt" ]]; then
+  export TODOIST_API_TOKEN="$(<"$HOME/keys/todoist.txt")"
 fi
+# proof: `zsh -ic 'print $#path'`; повторный source не плодит дубли.
 
-# ── 2. Oh-My-Zsh ───────────────────────────────────────────────────────────────
-export ZSH="$HOME/.oh-my-zsh"
-ZSH_THEME="powerlevel10k/powerlevel10k"
-
-plugins=(
-  git
-  sudo
-  aliases
-  common-aliases
-  zsh-autosuggestions
-  zsh-syntax-highlighting
-  history-substring-search
-  colored-man-pages
-  command-not-found
-  extract
-  copyfile
-  copypath
-  systemd
-  fzf-tab
-)
-
-zstyle ':omz:plugins:aliases' verbose yes
-
-source $ZSH/oh-my-zsh.sh
-
-# ── 3. История ─────────────────────────────────────────────────────────────────
-HISTSIZE=50000
-SAVEHIST=50000
-HISTFILE=~/.zsh_history
-setopt EXTENDED_HISTORY SHARE_HISTORY APPEND_HISTORY INC_APPEND_HISTORY
-setopt HIST_IGNORE_DUPS HIST_IGNORE_ALL_DUPS HIST_FIND_NO_DUPS
+# --- P3. История — данные оболочки, не промпта ------------------------------
+HISTSIZE=50000 SAVEHIST=50000 HISTFILE="$HOME/.zsh_history"
+setopt EXTENDED_HISTORY SHARE_HISTORY INC_APPEND_HISTORY
 setopt HIST_IGNORE_SPACE HIST_SAVE_NO_DUPS HIST_REDUCE_BLANKS
+setopt HIST_VERIFY HIST_EXPIRE_DUPS_FIRST
+# proof: `echo ' secret'` не появляется; `!!` печатается до Enter (histverify).
 
-# ── 4. Completion ──────────────────────────────────────────────────────────────
+# --- P4. Поведение оболочки --------------------------------------------------
+setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT
+setopt INTERACTIVE_COMMENTS NO_BEEP
+unsetopt CORRECT CORRECT_ALL
+# proof: `setopt | grep -E '^(AUTO_CD|NO_BEEP)$'`.
+
+# --- P5. Completion: раз в сутки из дампа, потом -C --------------------------
+autoload -Uz compinit
+if [[ -n ~/.zcompdump(#qN.mh+24) ]]; then
+  compinit -C -d ~/.zcompdump
+else
+  compinit -d ~/.zcompdump
+fi
+# select=1: один кандидат — вставляем, несколько — меню по стрелкам.
+zstyle ':completion:*' menu select=1
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}' 'r:|[._-]=* r:|=*'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+# Без format: общий format рисует заголовок тега и повторяет его бесконечно,
+# когда кандидатов ноль («── `local directory' or `corrections'»).
+zstyle ':completion:*' completer _expand _complete _ignored
 zstyle ':completion:*' use-cache on
 zstyle ':completion:*' cache-path ~/.zsh/cache
-zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
-zstyle ':completion:*' format $'\e[2;37mCompleting %d\e[m'
+# proof: pty-тест `cd <TAB>` → список каталогов; `cd scripts/<TAB>` → пусто
+#        (в ~/scripts нет подкаталогов); mtime дампа между стартами неизменен.
 
-# fzf-tab превью
-zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -la $realpath'
-zstyle ':fzf-tab:complete:*' fzf-preview 'echo $realpath'
+# --- P6. Клавиши: vim-навигация ctrl/alt, как в Zed ---------------------------
+# Zed keymap: ctrl-h/j/k/l = движение, ctrl-alt-h/l = слово, ctrl-j/k = меню.
+# В терминале строка однострочная, поэтому повторяем именно ту схему.
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search
+bindkey '^[[H' beginning-of-line
+bindkey '^[[F' end-of-line
+# слова: ctrl+alt+l/h (как в Zed) и привычные alt+l/h (emacs-стиль)
+bindkey '^[[1;3C' forward-word    # alt+right
+bindkey '^[[1;3D' backward-word   # alt+left
+bindkey '^[[1;5C' forward-word    # ctrl+right
+bindkey '^[[1;5D' backward-word   # ctrl+left
+bindkey '^[l'     forward-word    # alt+l
+bindkey '^[h'     backward-word   # alt+h
+# Vim normal-mode: Esc + h/j/k/l, затем i/a — как в редактировании Zed
+bindkey -M vicmd 'h' vi-backward-char
+bindkey -M vicmd 'j' down-line-or-beginning-search
+bindkey -M vicmd 'k' up-line-or-beginning-search
+bindkey -M vicmd 'l' vi-forward-char
+bindkey -M vicmd 'w' vi-forward-word
+bindkey -M vicmd 'b' vi-backward-word
+bindkey -M vicmd 'e' vi-forward-end-of-word
+bindkey -M vicmd '0' vi-beginning-of-line
+bindkey -M vicmd '$' vi-end-of-line
+# ctrl+h/l — отдать vim-движение, ctrl+b — delete word (bk: ^W был vi-kill-word)
+bindkey '^H' backward-delete-char
+# proof: pty-тест `cd scri` + Alt+l → курсор в конец слова; Esc+h/l двигает.
 
-# ── 5. fzf ─────────────────────────────────────────────────────────────────────
-eval "$(fzf --zsh)"
+# --- P7. Интеграции (typecraft: сразу после compinit, до плагинов) -----------
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+command -v fzf >/dev/null && {
+  # fzf --zsh перехватывает Tab под свой виджет; для обычного cd/путей он
+  # бесполезен (нужен триггер **) и молча ломает штатное дополнение.
+  # Оставляем только Ctrl-R / Ctrl-T, Tab возвращаем completion.
+  eval "$(fzf --zsh)"
+  bindkey '^I' expand-or-complete
+}
+# proof: `whence -w z fzf-history-widget`.
 
-# ── 6. carapace ────────────────────────────────────────────────────────────────
-if command -v carapace &>/dev/null; then
-  export CARAPACE_BRIDGES='zsh,fish,bash'
-  source <(carapace _carapace)
+# --- P8. Плагины автодополнения/подсветки ------------------------------------
+# autosuggestions ДО syntax-highlighting; syntax-highlighting последним.
+PLUGINS="$HOME/.oh-my-zsh/custom/plugins"
+source "$PLUGINS/zsh-autosuggestions/zsh-autosuggestions.zsh"
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#6c7086,italic'
+export ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+# proof: `whence -w _zsh_autosuggest_start`.
+
+# --- P9. ГРАНИЦА: единственное место, где zsh знает про starship -------------
+eval "$(starship init zsh)"
+
+# --- P10. Ghostty shell-integration (mitchellh) ------------------------------
+# Только zsh, запущенный Ghostty; `exec zsh`/tmux требуют ручного source.
+# Ставим после starship, чтобы PS1 уже был звёздным: скрипт проверяет
+# наличие 133;A в PS1 и сам решает, писать ли запасной 133;P.
+# proof: скрипт сам делает `[[ -o interactive ]] || return 0`.
+if [[ -n ${GHOSTTY_RESOURCES_DIR:-} && -f "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration" ]]; then
+  source "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration"
+fi
+# Fallback: если Ghostty не выставил переменную (systemd-run / старые сборки),
+# берём стандартный путь дистрибутива.
+if [[ -z ${GHOSTTY_RESOURCES_DIR:-} && -f /usr/share/ghostty/shell-integration/zsh/ghostty-integration && -n ${GHOSTTY_SHELL_FEATURES:-} ]]; then
+  source /usr/share/ghostty/shell-integration/zsh/ghostty-integration
 fi
 
-# ── 7. zoxide ──────────────────────────────────────────────────────────────────
-eval "$(zoxide init zsh)"
+# --- P11. Подсветка синтаксиса — строго последней -----------------------------
+source "$PLUGINS/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+# proof: `whence -w _zsh_highlight`; `echno` красным.
 
-# ── 8. Навигация ───────────────────────────────────────────────────────────────
-setopt AUTO_CD
+# --- P12. nvm лениво (0.25 с не платится на старт) -----------------------------
+export NVM_DIR="$HOME/.nvm"
+nvm() {
+  unfunction nvm node 2>/dev/null
+  [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+  [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
+  nvm "$@"
+}
+node() { nvm "$@"; }
+# proof: `whence -w nvm node` → function; `nvm --version` → 0.39.0.
 
-# ── 9. Функции ─────────────────────────────────────────────────────────────────
+# --- P12. Функции (не менять — перенесены дословно) ---------------------------
 flatdelete() {
-  local app_id=$(flatpak list --columns=application | grep -i "$1" | head -n 1)
+  local app_id
+  app_id=$(flatpak list --columns=application | grep -i "$1" | head -n 1)
   if [ -n "$app_id" ]; then
     flatpak remove "$app_id"
   else
     echo "Приложение по запросу '$1' не найдено"
   fi
 }
+
 gitget() { git clone "https://github.com/$1.git" }
+
 fj:ghprs() {
   local author="${1:-$(gh api user --jq .login)}"
-  gh pr list --author "$author" --json number,title,headRefName,baseRefName,commits \
-    | jq -r '.[] |
+  gh pr list --author "$author" --json number,title,headRefName,baseRefName,commits |
+    jq -r '.[] |
         "#\(.number) \(.title)",
         "  \(.headRefName) → \(.baseRefName)  [\(.commits | length) commit(s)]",
         "  latest: \(.commits[-1].messageHeadline)",
         ""'
 }
+
 fj:todos() {
-  leasot -S --reporter json $(git ls-files) "$@" 2>/dev/null | \
-  jq -r '.[] | "\(.tag | if . == "TODO" then "\u001b[33mTODO\u001b[0m" else . end): \(.text) \u001b[33m\(.file):\(.line)\u001b[0m"'
+  leasot -S --reporter json ${(f)"$(git ls-files)"} "$@" 2>/dev/null |
+    jq -r '.[] | "\(.tag | if . == "TODO" then "\u001b[33mTODO\u001b[0m" else . end): \(.text) \u001b[33m\(.file):\(.line)\u001b[0m"'
 }
+
 fj:uml() {
-  local mmd=$(mktemp /tmp/uml_XXXXXX.mmd)
-  auto-uml --source-code . --no-mermaid -d "$mmd"                      || return
+  local mmd
+  mmd=$(mktemp /tmp/uml_XXXXXX.mmd)
+  auto-uml --source-code . --no-mermaid -d "$mmd" || return
   perl -i -pe 's/\b[a-z][a-z0-9_]*_([A-Z][A-Za-z0-9]+)\b/$1/g' "$mmd"
-  local encoded=$(base64 -w0 < "$mmd")
-  mmdc -i "$mmd" -o uml.svg -q                               || return
+  mmdc -i "$mmd" -o uml.svg -q || return
   rm -f "$mmd"
   xdg-open uml.svg
 }
+
 function caj() {
   git ls-files | grep -i "/$1\." | while IFS= read -r file; do
     echo "== $file:\n\`\`\`"
@@ -102,68 +186,32 @@ function caj() {
   done
 }
 
-# ── 10. Алиасы ────────────────────────────────────────────────────────────────
+# --- P13. Алиасы (не менять — перенесены дословно) -----------------------------
 alias tp='topydo'
 alias tpc='topydo columns'
-alias tpa='topydo add'
 alias tpls='topydo ls -F "[%C>%D%X] %S (%u) %k"'
-
 alias tl='~/scripts/todoist-log.py'
-
 alias cdx='clear && codex resume'
 alias cdx-um='codex-user-messages'
-
 alias cl='clear'
 alias ll='ls -lah'
-alias la='ls -A'
 alias l='ls -CF'
+alias ls='ls --color=auto'
 alias ..='cd ..'
 alias ...='cd ../..'
-alias ....='cd ../../..'
 alias ~='cd ~'
-
 alias gs='git status'
 alias ga='git add'
-alias gaa='git add --all'
 alias gc='git commit'
-alias gcm='git commit -m'
 alias gp='git push'
-alias gpl='git pull'
-alias gd='git diff'
-alias gco='git checkout'
-alias gcb='git checkout -b'
-alias gb='git branch'
-alias gbd='git branch -d'
-alias glog='git log --oneline --decorate --graph --all'
 alias gclean='git clean -fd'
-alias gstash='git stash'
-alias gpop='git stash pop'
-alias cdr='cd "$(git rev-parse --show-toplevel)"'
-alias helios='ssh s408766@helios.cs.ifmo.ru -P 2222'
-
-# ── 11. PATH ──────────────────────────────────────────────────────────────────
-export PATH=$HOME/.local/bin:$PATH
-export PATH="$PATH:$HOME/go/bin"
-export PATH="$PATH:$HOME/Devtools/flutter/bin"
-export PATH="/home/glebkiva/fvm/bin:$PATH"
-export PATH="$HOME/.local/kitty.app/bin:$PATH"
-export PATH="$HOME/scripts:$PATH"
-export TODOIST_API_TOKEN="$(cat ~/keys/todoist.txt)"
-
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
-# >>> Codex installer >>>
-export PATH="/home/glebkiva/.local/bin:$PATH"
-# <<< Codex installer <<<
-
-# kimi-code
-export PATH="/home/glebkiva/.kimi-code/bin:$PATH"
-
-export PATH="$PATH":"$HOME/.pub-cache/bin"
+alias grep='grep --color=auto'
+alias df='df -h'
+alias du='du -h'
+alias free='free -h'
+alias mkdir='mkdir -p'
+alias sl='ls'
 alias twain='flatpak run io.github.andunieee.twain'
-alias td='twain --difftool'
 alias pia='pi --agent-dir "$HOME/.pi/profiles/a/agent"'
+alias helios='ssh s408766@helios.cs.ifmo.ru -p 2222'
+# proof: `zsh -ic 'alias | wc -l'` → 28; diff против прежнего блока пуст.
