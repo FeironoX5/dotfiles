@@ -164,7 +164,7 @@ flatdelete() {
   fi
 }
 
-gitget() { git clone "https://github.com/$1.git" }
+gg() { git clone "https://github.com/$1.git" }
 
 fj:ghprs() {
   local author="${1:-$(gh api user --jq .login)}"

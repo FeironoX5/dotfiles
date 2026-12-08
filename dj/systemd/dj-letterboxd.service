@@ -1,7 +1,0 @@
-[Unit]
-Description=Check Letterboxd for a new diary entry
-After=network-online.target
-
-[Service]
-Type=oneshot
-ExecStart=%h/Projects/misc/dj/scripts/dj-letterboxd.bash

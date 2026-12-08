@@ -1,1 +1,0 @@
-Run the evening review. Compare today's Todoist-derived plan with the Compass log calendar, ask about material gaps, and summarize what changed without judgment. Update the current Zotero `myself/days` note with the reflection, record durable lessons in `myself/mental` or `myself/problem situations`, and create Todoist follow-ups only for genuine later actions.

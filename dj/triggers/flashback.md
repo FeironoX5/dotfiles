@@ -1,1 +1,0 @@
-Run Bookmark Flashback. Search Zotero library 1 in myself/digests/Bookmark Flashback and surface at most one useful saved item. Briefly remind me why it may matter and offer exactly three low-friction choices: archive it, keep it for another flashback, or turn it into one concrete Todoist action. Do not create or change anything until I choose.

@@ -1,1 +1,0 @@
-Run the morning planning routine. Read today's Compass frames, the Todoist-synced calendar, unscheduled Todoist tasks, and overdue or missed tasks. Reconcile missed work first, then propose realistic time blocks inside compatible frames. Apply accepted scheduling changes through Todoist only; never write the Todoist calendar in Compass. End with the smallest clear first action.
