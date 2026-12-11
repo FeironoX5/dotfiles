@@ -1,6 +1,8 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 palette = "catppuccin_mocha"
-add_newline = false
+add_newline = true
+# PS2 для второй и следующих строк команды: тот же «жёлоб», без шума.
+continuation_prompt = "[│ ](fg:surface1)"
 
 # catppuccin/starship: palette tables must be defined AFTER the `palette =` line.
 [palettes.catppuccin_mocha]
@@ -32,6 +34,7 @@ mantle = "#181825"
 crust = "#11111b"
 
 # Prompt shape: directory → git → languages → cmd_duration → time → line_break → character.
+# add_newline = true: пустая строка между выводом команды и новым вводом —
 # NO powerline glyphs are PUA, absent from Ioskeley Mono) — bg/fg transitions only.
 format = """
 $username\
@@ -49,7 +52,7 @@ $cmd_duration\
 $time\
 $line_break$character"""
 
-right_format = "$status$fill$battery"
+right_format = "$status$battery"
 
 # Module bridging only — no env/PATH/aliases/plugins. That lives in ~/.zshrc.
 

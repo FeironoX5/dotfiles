@@ -1,14 +1,10 @@
 # ============================================================================
 # ~/.zshrc — поведение оболочки. Ни строчки про внешний вид промпта здесь
 # нет: цвета/символы/формат живут только в ~/.config/starship.toml.
-# Секции и доказательства ниже — из референсов:
-#   M  mitchellh/config.fish  — ранний выход, PATH до промпта, ssh-agent,
-#                              без greeting, секции
-#   Z  @zyvop1               — STARSHIP_LOG=trace + starship timings
-#   C  catppuccin/starship    — palette = lock поверх всех модулей
-#   T  typecraft-dev zshrc    — eval starship после compinit, zoxide/fzf рядом
-#   F  folke/dot              — git_status с count-иконками, пороги battery,
-#                              gcloud off, git_metrics on
+#
+# Версия «чатбокс»: ввод как в поле ввода (shift+Enter — перенос строки),
+# вывод отделён пустой строкой и линией-промптом, мышь/клик по строке ввода
+# работают как в GUI (это ghostty, см. ~/.config/ghostty/config).
 # ============================================================================
 
 # --- P1. Только интерактивно (mitchellh: ранний выход) ----------------------
@@ -24,24 +20,31 @@ export PATH="/home/glebkiva/fvm/bin:$PATH"
 if [[ -r "$HOME/keys/todoist.txt" ]]; then
   export TODOIST_API_TOKEN="$(<"$HOME/keys/todoist.txt")"
 fi
-# proof: `zsh -ic 'print $#path'`; повторный source не плодит дубли.
 
 # --- P3. История — данные оболочки, не промпта ------------------------------
 HISTSIZE=50000 SAVEHIST=50000 HISTFILE="$HOME/.zsh_history"
 setopt EXTENDED_HISTORY SHARE_HISTORY INC_APPEND_HISTORY
 setopt HIST_IGNORE_SPACE HIST_SAVE_NO_DUPS HIST_REDUCE_BLANKS
 setopt HIST_VERIFY HIST_EXPIRE_DUPS_FIRST
-# proof: `echo ' secret'` не появляется; `!!` печатается до Enter (histverify).
 
 # --- P4. Поведение оболочки --------------------------------------------------
 setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT
 setopt INTERACTIVE_COMMENTS NO_BEEP
 unsetopt CORRECT CORRECT_ALL
-# proof: `setopt | grep -E '^(AUTO_CD|NO_BEEP)$'`.
 
 # --- P5. Completion: раз в сутки из дампа, потом -C --------------------------
 autoload -Uz compinit
+
+# zstat (дамп) и EPOCHSECONDS (сравнение mtime) — два разных модуля.
+# Без zsh/datetime EPOCHSECONDS пуст, (( ... < 86400 )) всегда ложен,
+# и дамп пересобирается на каждом старте — это была реальная ошибка.
 zmodload zsh/stat
+zmodload zsh/datetime
+
+# zsh/complist создаёт виджет menu-select; compinit лишь перерегистрирует
+# существующий (compinit:559 `zle -la menu-select && zle -C ...`).
+# Без этого modules `bindkey '^K' menu-select` ругается «unhandled ZLE widget».
+zmodload zsh/complist
 
 if [[ -f ~/.zcompdump ]] && {
   zstat -A dump +mtime ~/.zcompdump &&
@@ -56,24 +59,11 @@ fi
 zstyle ':completion:*' menu select=1
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}' 'r:|[._-]=* r:|=*'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
-# Без format: общий format рисует заголовок тега и повторяет его бесконечно,
-# когда кандидатов ноль («── `local directory' or `corrections'»).
 zstyle ':completion:*' completer _expand _complete _ignored
 zstyle ':completion:*' use-cache on
 zstyle ':completion:*' cache-path ~/.zsh/cache
-# proof: pty-тест `cd <TAB>` → список каталогов; `cd scripts/<TAB>` → пусто
-#        (в ~/scripts нет подкаталогов); mtime дампа между стартами неизменен.
 
 # --- P6. Клавиши: без стрелок, всё на ctrl/alt (схема Zed) -------------------
-# Сверено с ~/.dotfiles/.config/zed/keymap.json:
-#   alt-h/l      = pane::ActivatePrevious/NextItem    -> слово назад/вперёд
-#   ctrl-alt-h/l = MoveTo{PreviousWordStart,NextWordEnd} -> по словам
-#   ctrl-j/k     = menu::SelectNext/Previous           -> меню автодополнения
-#   ctrl-w       = SelectAroundDelimiters              -> удалить слово назад
-# Стрелки намеренно НЕ используются: вызов стрелки в истории — ctrl-p/ctrl-n.
-# menu-select НЕ регистрируем руками: compinit сам делает
-# `zle -C menu-select .menu-select _main_complete`, а повторная регистрация
-# ломает `source ~/.zshrc` («invalid widget .menu-select»).
 autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
 zle -N up-line-or-beginning-search
 zle -N down-line-or-beginning-search
@@ -84,7 +74,7 @@ bindkey '^N' down-line-or-beginning-search    # Ctrl-N: вперёд по ист
 bindkey '^A' beginning-of-line
 bindkey '^E' end-of-line
 
-# Слова: alt-h/l (как в Zed), ctrl-alt-h/l — по словам, ctrl-h/l — по subword.
+# Слова: alt-h/l (как в Zed), ctrl-alt-h/l — по словам.
 bindkey '^[h' backward-word
 bindkey '^[l' forward-word
 bindkey '^[[1;3D' backward-word               # ctrl-alt-h (kitty/ghostty кодировка)
@@ -92,74 +82,80 @@ bindkey '^[[1;3C' forward-word
 bindkey '^H' backward-delete-char
 bindkey '^W' backward-kill-word
 bindkey '^U' kill-whole-line
+# GUI-привычка: вставить последний аргумент прошлой команды (как «повторить»).
+bindkey '^[.' copy-prev-shell-word
 
-# Меню автодополнения: ctrl-k открывает/листает, ctrl-j = Enter (не трогаем).
+# Меню автодополнения: ctrl-k открывает/листает (виджет создан zsh/complist).
 bindkey '^K' menu-select
 
 # Vim normal-mode: Esc, затем h/j/k/l/w/b/e/0/$ — как в редакторе Zed.
+# Включить vi-режим: раскомментировать `bindkey -v` (сейчас основной — emacs,
+# чтобы ввод ощущался как обычное поле ввода, а не как модальный редактор).
+# bindkey -v
 bindkey -M vicmd 'h' vi-backward-char
 bindkey -M vicmd 'j' down-line-or-beginning-search
 bindkey -M vicmd 'k' up-line-or-beginning-search
 bindkey -M vicmd 'l' vi-forward-char
 bindkey -M vicmd 'w' vi-forward-word
 bindkey -M vicmd 'b' vi-backward-word
-bindkey -M vicmd 'e' vi-forward-end-of-word
+bindkey -M vicmd 'e' vi-forward-word-end      # было vi-forward-end-of-word — такого виджета нет
 bindkey -M vicmd '0' vi-beginning-of-line
 bindkey -M vicmd '$' vi-end-of-line
-# proof: `bindkey '^P'` → up-line-or-beginning-search; `zle -l` → 3 виджета.
 
-# --- P7. Интеграции (typecraft: сразу после compinit, до плагинов) -----------
+# --- P7. Интеграции (сразу после compinit, до плагинов) ---------------------
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
 command -v fzf >/dev/null && {
-  # fzf --zsh перехватывает Tab под свой виджет; для обычного cd/путей он
-  # бесполезен (нужен триггер **) и молча ломает штатное дополнение.
-  # Оставляем только Ctrl-R / Ctrl-T, Tab возвращаем completion.
+  # fzf --zsh ставит свои виджеты на ^R/^T и забирает Tab; Tab возвращаем.
   eval "$(fzf --zsh)"
   bindkey '^I' expand-or-complete
 }
-# proof: `whence -w z fzf-history-widget`.
 
 # --- P8. Плагины автодополнения/подсветки ------------------------------------
 # autosuggestions ДО syntax-highlighting; syntax-highlighting последним.
 PLUGINS="$HOME/.oh-my-zsh/custom/plugins"
-source "$PLUGINS/zsh-autosuggestions/zsh-autosuggestions.zsh"
+
+# Стиль и стратегия читаются плагином при загрузке — поэтому ДО source.
 export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#6c7086,italic'
 export ZSH_AUTOSUGGEST_STRATEGY=(history completion)
-# proof: `whence -w _zsh_autosuggest_start`.
+source "$PLUGINS/zsh-autosuggestions/zsh-autosuggestions.zsh"
 
 # --- P9. ГРАНИЦА: единственное место, где zsh знает про starship -------------
 eval "$(starship init zsh)"
 
-# --- P10. Ghostty shell-integration (mitchellh) ------------------------------
-# Только zsh, запущенный Ghostty; `exec zsh`/tmux требуют ручного source.
-# Ставим после starship, чтобы PS1 уже был звёздным: скрипт проверяет
-# наличие 133;A в PS1 и сам решает, писать ли запасной 133;P.
-# proof: скрипт сам делает `[[ -o interactive ]] || return 0`.
-if [[ -n ${GHOSTTY_RESOURCES_DIR:-} && -f "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration" ]]; then
+# --- P10. Ghostty shell-integration ------------------------------------------
+# Только zsh, запущенный Ghostty: скрипт рассчитан на этот случай и сам решает,
+# что делать. `exec zsh`/tmux/plain zsh интеграцию не получают — это штатно.
+# Ставим после starship, чтобы PS1 уже был звёздным (133;A в PS1).
+if [[ -n ${GHOSTTY_RESOURCES_DIR:-} && -z ${_GHOSTTY_INTEGRATION_LOADED:-} \
+      && -f "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration" ]]; then
   source "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration"
-fi
-# Fallback: если Ghostty не выставил переменную (systemd-run / старые сборки),
-# берём стандартный путь дистрибутива.
-if [[ -z ${GHOSTTY_RESOURCES_DIR:-} && -f /usr/share/ghostty/shell-integration/zsh/ghostty-integration && -n ${GHOSTTY_SHELL_FEATURES:-} ]]; then
-  source /usr/share/ghostty/shell-integration/zsh/ghostty-integration
+  export _GHOSTTY_INTEGRATION_LOADED=1
 fi
 
-# --- P11. Подсветка синтаксиса — строго последней -----------------------------
+# --- P11. Чатбокс: перенос строки, чистые старые строки, маркер обрыва -------
+# shift+Enter в ghostty присылает LF (^J), а не CR (^M): LF вставляем в буфер,
+# Enter по-прежнему отправляет команду. Многострочный ввод идёт с PROMPT2.
+_chat_newline() { LBUFFER+=$'\n' }
+zle -N _chat_newline
+bindkey '^J' _chat_newline
+
+setopt TRANSIENT_RPROMPT          # правый промпт гаснет на уже выполненных строках
+PROMPT_EOL_MARK='%B%F{red}⏎%f%b'  # вывод без завершающего \n помечается
+
+# --- P12. Подсветка синтаксиса — строго последней ----------------------------
 source "$PLUGINS/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
-# proof: `whence -w _zsh_highlight`; `echno` красным.
 
-# --- P12. nvm лениво (0.25 с не платится на старт) -----------------------------
+# --- P13. nvm лениво (0.25 с не платится на старт) ---------------------------
 export NVM_DIR="$HOME/.nvm"
-nvm() {
+_nvm_lazy_load() {
   unfunction nvm node 2>/dev/null
-  [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-  [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
-  nvm "$@"
+  [[ -s "$NVM_DIR/nvm.sh" ]] && . "$NVM_DIR/nvm.sh"
+  [[ -s "$NVM_DIR/bash_completion" ]] && . "$NVM_DIR/bash_completion"
 }
-node() { nvm "$@"; }
-# proof: `whence -w nvm node` → function; `nvm --version` → 0.39.0.
+nvm() { _nvm_lazy_load; nvm "$@"; }
+node() { _nvm_lazy_load; node "$@"; }   # раньше node вызывал nvm с аргументами node
 
-# --- P12. Функции (не менять — перенесены дословно) ---------------------------
+# --- P14. Функции (перенесены дословно) ---------------------------------------
 flatdelete() {
   local app_id
   app_id=$(flatpak list --columns=application | grep -i "$1" | head -n 1)
@@ -205,17 +201,15 @@ function caj() {
   done
 }
 
-# --- P13. cdr: подниматься вверх, пока в текущем каталоге нет .git --------------
-# `cd ..` повторяется до корня; останавливается, как только найден .git.
+# --- P15. cdr: подниматься вверх, пока в текущем каталоге нет .git --------------
 cdr() {
   while [[ ! -d .git && "$PWD" != "/" ]]; do
     cd .. || return 1
   done
   [[ -d .git ]] || { echo "cdr: .git не найден, дошёл до /" >&2; return 1; }
 }
-# proof: `cd ~/docs/x && cdr && pwd` → корень репозитория выше по дереву.
 
-# --- P13. Алиасы (не менять — перенесены дословно) -----------------------------
+# --- P16. Алиасы (перенесены дословно) ----------------------------------------
 alias tp='topydo'
 alias tpc='topydo columns'
 alias tpls='topydo ls -F "[%C>%D%X] %S (%u) %k"'
