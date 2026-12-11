@@ -44,7 +44,9 @@
          "enabled": false
       },
       "layer_shell": {
-         "enabled": true
+         "enabled": true,
+         "layer": "overlay",
+         "keyboard_interactivity": "exclusive"
       },
       "material": "blur"
    },

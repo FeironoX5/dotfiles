@@ -41,11 +41,17 @@ unsetopt CORRECT CORRECT_ALL
 
 # --- P5. Completion: раз в сутки из дампа, потом -C --------------------------
 autoload -Uz compinit
-if [[ -n ~/.zcompdump(#qN.mh+24) ]]; then
+zmodload zsh/stat
+
+if [[ -f ~/.zcompdump ]] && {
+  zstat -A dump +mtime ~/.zcompdump &&
+  (( EPOCHSECONDS - dump[1] < 86400 ))
+}; then
   compinit -C -d ~/.zcompdump
 else
   compinit -d ~/.zcompdump
 fi
+
 # select=1: один кандидат — вставляем, несколько — меню по стрелкам.
 zstyle ':completion:*' menu select=1
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}' 'r:|[._-]=* r:|=*'
@@ -237,4 +243,5 @@ alias sl='ls'
 alias twain='flatpak run io.github.andunieee.twain'
 alias pia='pi --agent-dir "$HOME/.pi/profiles/a/agent"'
 alias helios='ssh s408766@helios.cs.ifmo.ru -p 2222'
-# proof: `zsh -ic 'alias | wc -l'` → 28; diff против прежнего блока пуст.
+alias is='ps aux | grep'
+export GIT_LFS_SKIP_PUSH=1

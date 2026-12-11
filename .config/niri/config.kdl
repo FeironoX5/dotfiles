@@ -32,6 +32,14 @@ input {
         scroll-method "two-finger"
         scroll-factor horizontal=1.0 vertical=0.7
     }
+
+    mouse {
+        accel-speed 0.02
+        accel-profile "adaptive"
+        natural-scroll
+        scroll-method "two-finger"
+        scroll-factor horizontal=1.0 vertical=0.7
+    }
 }
 
 output "eDP-1" {
@@ -75,6 +83,7 @@ binds {
     Mod+4 repeat=false { focus-workspace 6; }
     Mod+Q repeat=false { spawn "/usr/bin/ghostty"; }
     Mod+slash repeat=false { spawn-sh "~/.dotfiles/scripts/ai-sidebar.bash toggle"; }
+    Mod+Period repeat=false { spawn-sh "~/.dotfiles/scripts/ai-sidebar.bash toggle"; }
     Mod+E repeat=false { spawn "helium"; }
     Mod+D repeat=false { spawn-sh "window_id=$(niri msg -j windows | jq -r --arg app_id 'chrome-dlgohinmglaoopaiplliaecdpmnepmga-Default' 'first(.[] | select(.app_id == $app_id) | .id)'); if [ -n \"$window_id\" ]; then niri msg action focus-window --id \"$window_id\"; else exec /opt/helium/helium-wrapper --profile-directory=Default --app-id=dlgohinmglaoopaiplliaecdpmnepmga; fi"; }
     Mod+C repeat=false { spawn-sh "window_id=$(niri msg -j windows | jq -r --arg app_id 'chrome-localhost__-Default' 'first(.[] | select(.app_id == $app_id) | .id)'); if [ -n \"$window_id\" ]; then niri msg action focus-window --id \"$window_id\"; else exec /opt/helium/helium-wrapper --profile-directory=Default --app=http://localhost:9080; fi"; }
@@ -90,7 +99,7 @@ binds {
     Mod+B repeat=false { spawn-sh "flatpak run --branch=stable --arch=x86_64 --command=buffer --file-forwarding org.gnome.gitlab.cheywood.Buffer"; }
     Mod+M repeat=false { spawn-sh "/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=obsidian.sh --file-forwarding md.obsidian.Obsidian 'obsidian://open?vault=Personal'"; }
     Mod+V repeat=false { spawn-sh "vicinae vicinae://launch/clipboard/history"; }
-    Mod+T repeat=false { spawn-sh "~/scripts/focus_toggle.sh"; }
+    Mod+T repeat=false { spawn-sh "/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=dialect app.drey.Dialect"; }
     Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
@@ -152,7 +161,7 @@ layout {
         left 3
         right 3
         top 3
-        bottom 5
+        bottom 12
     }
 
     tab-indicator {
@@ -205,6 +214,25 @@ layer-rule {
             adaptive-boost 0.05
             lens-distortion 0.48
         }
+    }
+}
+
+layer-rule {
+    // The sidebar draws its own card; a compositor shadow only adds a seam
+    // between it and the bar.
+    match namespace="^multitool-sidebar$"
+    geometry-corner-radius 0
+    opacity 1.0
+    shadow {
+        off
+    }
+}
+
+layer-rule {
+    match namespace="^multitool-sidebar-bg$"
+    opacity 1.0
+    shadow {
+        off
     }
 }
 
@@ -271,16 +299,6 @@ layer-rule {
     }
 }
 
-layer-rule {
-    match namespace="^ai-chat$"
-    opacity 1.0
-    shadow {
-        off
-    }
-    background-effect {
-        blur false
-    }
-}
 
 layer-rule {
     // match namespace="^wallpaper$"
@@ -454,7 +472,7 @@ window-rule {
             power-factor 2.8
             refraction-bevel-intensity 16.0
             refraction-offset-strength 15.0
-            edge-thickness 0.24
+            edge-thickness 0.4
             oklab-saturation 1.0
             fringing 0.45
             edge-lighting 0.44
@@ -463,7 +481,7 @@ window-rule {
             vibrancy 0.0
             adaptive-dim 0.35
             adaptive-boost 0.0
-            lens-distortion 0.22
+            lens-distortion 0.5
         }
     }
     shadow {
@@ -501,6 +519,13 @@ window-rule {
     open-focused false
     default-floating-position x=15 y=15 relative-to="top-right"
 }
+window-rule {
+    match app-id="app.drey.Dialect"
+    open-floating true
+    default-column-width { proportion 0.4; }
+    default-window-height { fixed 500; }
+    default-floating-position x=15 y=50 relative-to="bottom-right"
+}
 
 window-rule {
     match title="Blanket"
@@ -529,10 +554,41 @@ window-rule {
     tiled-state true
 }
 
+// MultiTool sidebar (Mod+slash): floating, square, shadowless, never focused.
+// Collapsed state parks it on the "sidebar" workspace, so hiding never closes
+// the app.
 window-rule {
-    match app-id="obsidian"
-    default-column-width { proportion 0.6; }
+    match app-id="^multitool$"
+    open-floating true
+    open-focused false
+    min-width 100
+    min-height 100
+    default-column-width { fixed 512; }
+    default-window-height { fixed 1066; }
+    default-floating-position x=0 y=0 relative-to="top-left"
+    geometry-corner-radius 0
+    opacity 1.0
+    draw-border-with-background false
+    clip-to-geometry true
+    focus-ring {
+        off
+    }
+    border {
+        off
+    }
+    shadow {
+        off
+    }
+    background-effect {
+        blur false
+        xray false
+    }
 }
+
+// window-rule {
+    // match app-id="obsidian"
+    // default-column-width { proportion 0.6; }
+// }
 
 window-rule {
     match app-id="chrome-dlgohinmglaoopaiplliaecdpmnepmga-Default"

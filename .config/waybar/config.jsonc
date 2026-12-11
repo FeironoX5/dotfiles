@@ -37,7 +37,7 @@
         "format": "{}",
         "exec": "~/.dotfiles/scripts/ai-sidebar.bash status",
         "return-type": "json",
-        "on-click": "~/.dotfiles/scripts/ai-sidebar.bash toggle",
+        "on-click": "~/.dotfiles/scripts/ai-sidebar.bash ensure",
         "interval": 2,
         "signal": 9,
         "tooltip": true,
