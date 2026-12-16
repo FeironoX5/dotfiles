@@ -175,7 +175,7 @@
         "return-type": "json",
         "format": "{}",
         "tooltip": true,
-        "on-click": "~/scripts/wifi-menu.sh",
+        "on-click": "vicinae deeplink 'vicinae://launch/@dagimg-dot/store.vicinae.wifi-commander/scan-wifi'",
         "interval": 1,
         "rotate": 270,
     },
@@ -189,7 +189,7 @@
         "tooltip-format-connected": "{num_connections} connected\n{device_enumerate}",
         "tooltip-format-enumerate-connected": "{device_alias}",
         "tooltip-format-enumerate-connected-battery": "{device_alias}: {device_battery_percentage}%",
-        "on-click": "~/scripts/bluetooth-menu.sh",
+        "on-click": "vicinae deeplink 'vicinae://launch/@Gelei/store.vicinae.bluetooth/devices'",
         "interval": 1,
     },
 

@@ -280,6 +280,13 @@
       "ctrl-l": "project_panel::ExpandSelectedEntry",
     },
   },
+  {
+      "context": "ProjectPanel && not_editing",
+      "bindings": {
+        "delete": ["project_panel::Trash", { "skip_prompt": true }],
+        "shift-delete": ["project_panel::Delete", { "skip_prompt": true }]
+      }
+    },
 
   // === Prompt ===
   {
