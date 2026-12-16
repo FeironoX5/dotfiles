@@ -5,7 +5,7 @@
   // =========================================================
   "markdown_preview": {
     "font_family": "Noto Serif",
-    "open_markdown_files_in_preview": false
+    "open_markdown_files_in_preview": true
   },
   "expand_excerpt_lines": 6,
   "excerpt_context_lines": 6,

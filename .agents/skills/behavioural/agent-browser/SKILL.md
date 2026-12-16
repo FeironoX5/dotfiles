@@ -1,7 +1,7 @@
 ---
 name: agent-browser
-description: "Drive a browser from the shell with the agent-browser Rust CLI: headless sessions, snapshot-and-ref interaction, screenshots, shortcuts, CDP attach. On this machine it is set up for Helium (default profile, DevTools port 9222)."
-compatibility: "agent-browser >= 0.45; Helium (Chromium 158) via /usr/bin/helium"
+description: "Use agent-browser (CLI at ~/.local/bin/agent-browser, v0.45.1) headless against the already-running Helium on DevTools 9222 of this machine's default profile; attach via plain commands, never pass --profile, values live in the owning files only."
+compatibility: "pi (headless shell); agent-browser 0.45.1 at ~/.local/bin/agent-browser"
 metadata:
   source: local
   scope: user
@@ -9,5 +9,14 @@ metadata:
 
 # agent-browser
 
-- Docs: https://agent-browser.dev/introduction (plus installation, configuration, sessions, cdp-mode, engines/chrome). For any flag or command: `agent-browser --help`, `agent-browser <command> --help`.
-- Set up for Helium here. The values live in `~/.agent-browser/config.json` (executablePath /usr/bin/helium, cdp "9222", headed false), `~/.config/helium-browser-flags.conf` (forced DevTools port/address), and `~/.local/bin/helium-browser` (launcher). Read those files; they are the single source of truth. Helium is expected already running on 9222; plain commands attach, they do not launch, and `--profile` is never passed.
+- docs
+  - https://agent-browser.dev (introduction, installation, configuration, sessions, cdp-mode, engines/chrome)
+  - flags: `agent-browser --help`, `<cmd> --help` (there is no `schema` command)
+- owning files (the only values; never restate them)
+  - `~/.agent-browser/config.json` (executablePath / cdp / headed: stated there)
+  - `~/.config/helium-browser-flags.conf` and `~/.local/bin/helium-browser` (Helium DevTools launcher)
+- attach, not launch
+  - while Helium is up on its DevTools port, a plain `agent-browser ...` attaches to the shared Helium window (default profile: cookies, extensions)
+  - never pass `--profile`: it sets Chrome `--user-data-dir` and drops the default profile
+  - if the DevTools port is dead, the launch falls back to `executablePath` (Helium wrapper), not Chrome-for-Testing
+- no skill owns interactive real-user-browser work on this machine

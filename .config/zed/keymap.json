@@ -440,7 +440,7 @@
   {
     "context": "MarkdownPreview",
     "bindings": {
-      "ctrl-p": ["workspace::SendKeystrokes", "alt-w alt-d ctrl-`"]
+      "ctrl-p": "markdown::CloseAndReturnToEditor"
     }
   },
   {
