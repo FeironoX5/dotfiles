@@ -1,1 +1,7 @@
-{"chat":"me","defaultPrefix":"pi","pollSeconds":3,"plain":true}
+{
+  "chat": "me",
+  "defaultPrefix": "pi",
+  "pollSeconds": 3,
+  "plain": false,
+  "format": "markdown"
+}

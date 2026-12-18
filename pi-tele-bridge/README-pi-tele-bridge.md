@@ -62,7 +62,9 @@ alias pi-tele='pi -e ~/.pi/profiles/a/agent/extensions/pi-tele-bridge.ts'
 - `~/.pi/profiles/a/agent/extensions/pi-tele-bridge.ts` — the extension.
 - `~/.pi/profiles/a/agent/extensions/pi-tele-bridge.json` — optional config:
   `chat` (default `me`), `defaultPrefix` (default `pi`),
-  `pollSeconds` (default 3), `plain` (send with `--plain`; true),
+  `pollSeconds` (default 3), `plain` (default false; send text as-is with `--plain`),
+  `format` (`"plain"` | `"markdown"`, default `"markdown"` -- how `tele` sends the text;
+  markdown sends in Telegram's Markdown format rather than raw plain text),
   `maxChunk` (4096), `allowedSenders` (chat handles; empty = any),
   `markRead` (false), `telePath`, `teleConfig`, `notify`.
 - `~/.pi/profiles/a/agent/extensions/pi-tele-bridge-state.json` — runtime state

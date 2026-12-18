@@ -30,7 +30,8 @@
 //     "chat": "me",            // chat `tele show`/`tele send` target
 //     "defaultPrefix": "",     // prefix auto-claimed on session start ("" = none)
 //     "pollSeconds": 3,
-//     "plain": true,
+//     "plain": false,
+//     "format": "markdown",   // "plain" | "markdown" -- how tele sends the text
 //     "maxChunk": 4096,
 //     "allowedSenders": [],
 //     "markRead": false,
@@ -65,6 +66,7 @@ interface BridgeConfig {
   defaultPrefix: string;
   pollSeconds: number;
   plain: boolean;
+  format: "plain" | "markdown";
   maxChunk: number;
   allowedSenders: string[];
   markRead: boolean;
@@ -92,7 +94,8 @@ const DEFAULTS: BridgeConfig = {
   chat: "me",
   defaultPrefix: "",
   pollSeconds: 3,
-  plain: true,
+  plain: false,
+  format: "markdown",
   maxChunk: 4096,
   allowedSenders: [],
   markRead: false,
@@ -199,7 +202,7 @@ async function teleShow(cfg: BridgeConfig, telePath: string, limit = 200): Promi
 
 async function teleSendChunk(cfg: BridgeConfig, telePath: string, text: string, ref: string): Promise<number | null> {
   const args = ["send", cfg.chat, "--ref", ref, "--json", "--timeout", "15s"];
-  if (cfg.plain) args.push("--plain");
+  if (cfg.format === "plain" || cfg.plain === true) args.push("--plain");
   if (cfg.teleConfig) args.push("--config", cfg.teleConfig);
   // Pass the text on stdin so no shell quoting/escaping problems arise.
   return new Promise((resolve) => {
@@ -342,24 +345,27 @@ export default function (pi: ExtensionAPI) {
     return prefix ? "listening on: /tg-" + prefix + " in " + cfg.chat : "not listening (use /tg-listen <prefix>)";
   }
 
-  /** "from session <file> /tg-<prefix>" stamp so Telegram notices name their source. */
-  function sessionStamp(ctx: any): string {
-    let file = "";
-    try {
-      file = ctx?.sessionManager && typeof ctx.sessionManager.getSessionFile === "function" ? (ctx.sessionManager.getSessionFile() ?? "") : "";
-    } catch {}
+  /** Short informational badge naming the sending session + listener. One line. */
+  function sessionBadge(ctx: any): string {
+    let who = sessionName || "";
+    if (!who) {
+      try {
+        const f = ctx?.sessionManager && typeof ctx.sessionManager.getSessionFile === "function" ? (ctx.sessionManager.getSessionFile() ?? "") : "";
+        who = f ? path.basename(f) : "";
+      } catch {}
+      if (!who) who = "ephemeral";
+    }
     const list = prefix ?? "none";
-    return file ? "from session " + file + " /tg-" + list : "from session (ephemeral) /tg-" + list;
+    return "pi-tele-bridge \u00b7 " + who + " \u00b7 /tg-" + list;
   }
 
   /** Compose a status message to send to Telegram (broadcast or manual). */
   async function composeStatus(ctx: any): Promise<string> {
     const conn = await teleConnectionStatus(telePath);
-    const sessionFile = ctx?.sessionManager && typeof ctx.sessionManager.getSessionFile === "function" ? (ctx.sessionManager.getSessionFile() ?? "(none)") : "(none)";
     return (
       "pi-tele-bridge status\n" +
       "  session: " + (sessionName || "(unnamed)") + " (cwd " + process.cwd() + ")\n" +
-      "  session file: " + sessionFile + "\n" +
+      "  " + sessionBadge(ctx) + "\n" +
       "  " + listenerLine() + "\n" +
       "  chat: " + cfg.chat + "\n" +
       "  " + conn + "\n" +
@@ -624,7 +630,7 @@ export default function (pi: ExtensionAPI) {
           : errorMessage
             ? "pi run error: " + errorMessage
             : "pi run error (stopReason: " + stopReason + ").";
-      out = (text ? head + "\n\n" + text : head) + "\n\n" + sessionStamp(ctx);
+      out = (text ? head + "\n\n" + text : head) + "\n\n" + sessionBadge(ctx);
     } else {
       if (!text) return; // nothing to relay for a clean finish
       out = text;
@@ -651,7 +657,7 @@ export default function (pi: ExtensionAPI) {
     emittedErrorNotice = true;
     // A run aborted without producing an assistant error message (e.g.
     // Escape): make sure the user sees it on Telegram too.
-    const notice = "pi run aborted (agent_settled).\n\n" + sessionStamp(ctx);
+    const notice = "pi run aborted (agent_settled).\n\n" + sessionBadge(ctx);
     setImmediate(() => {
       enqueueSend(async () => {
         const [ok, id] = await sendToChat(notice, "abort-" + Date.now());
