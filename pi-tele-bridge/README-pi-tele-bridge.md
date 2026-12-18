@@ -57,7 +57,11 @@ Converts to entities (tele markup dialect):
   Rebuild `tele`, then `format: "markdown"` sends real spoiler entities with no bridge change.
 
 Stays literal text (tele's outgoing parser does not implement these; matches tele issue #27 scope / deferred):
-- `#` headings, `-` lists, `>` blockquotes
+- `#` headings, `1.` numbered lines, `>` blockquotes
+   (these are not MessageEntity types; Telegram only renders them as real lists/quotes for the new
+   rich/formatted message type, which `tele send` cannot compose yet -- tele issue #308 is receive-only).
+- `-` / `*` / `+` bullets: stay raw on the wire; cosmetic `listStyle: "bullet"` (default) rewrites
+   them to glyph bullets (`• x`) and blockquotes to a `│` line for plain clients.
 - emphasis edge cases like `***bold italic***`
 
 Set `format: "plain"` (or `plain: true`) to send the text exactly as-is with `--plain`.
@@ -94,7 +98,11 @@ alias pi-tele='pi -e ~/.pi/profiles/a/agent/extensions/pi-tele-bridge.ts'
   `chat` (default `me`), `defaultPrefix` (default `pi`),
   `pollSeconds` (default 3), `plain` (default false; send text as-is with `--plain`),
   `format` (`"plain"` | `"markdown"`, default `"markdown"` -- how `tele` sends the text;
-  markdown sends in Telegram's Markdown format rather than raw plain text),
+  markdown converts common markdown emphasis to `tele` markup, which `tele` sends as
+  Telegram message entities, see https://core.telegram.org/api/entities),
+  `listStyle` (`"literal"` | `"bullet"`, default `"bullet"` -- cosmetic only; `- x` lines become
+  `• x` and `> x` becomes `│ x` for clients that don't render Telegram's rich lists; "literal" keeps
+  raw markdown; fenced/inline code is never rewritten),
   `maxChunk` (4096), `allowedSenders` (chat handles; empty = any),
   `markRead` (false), `telePath`, `teleConfig`, `notify`.
 - `~/.pi/profiles/a/agent/extensions/pi-tele-bridge-state.json` — runtime state

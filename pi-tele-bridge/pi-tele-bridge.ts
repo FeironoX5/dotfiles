@@ -67,6 +67,7 @@ interface BridgeConfig {
   pollSeconds: number;
   plain: boolean;
   format: "plain" | "markdown";
+  listStyle: "literal" | "bullet";
   maxChunk: number;
   allowedSenders: string[];
   markRead: boolean;
@@ -96,6 +97,7 @@ const DEFAULTS: BridgeConfig = {
   pollSeconds: 3,
   plain: false,
   format: "markdown",
+  listStyle: "bullet",
   maxChunk: 4096,
   allowedSenders: [],
   markRead: false,
@@ -112,7 +114,7 @@ function loadConfig(): BridgeConfig {
   } catch {
     // No config file or invalid JSON - use defaults.
   }
-  return { ...DEFAULTS, ...file, stateFile: file.stateFile ?? STATE_FILE };
+  return { ...DEFAULTS, ...file, stateFile: file.stateFile ?? STATE_FILE, listStyle: file.listStyle ?? DEFAULTS.listStyle };
 }
 
 interface BridgeState {
@@ -207,7 +209,7 @@ async function teleShow(cfg: BridgeConfig, telePath: string, limit = 200): Promi
 // Fenced blocks, inline code and existing **bold**/__bold__ spans are masked so
 // their contents are never rewritten; tele's own parser is total, so anything
 // unbalanced degrades to literal text instead of breaking the send.
-function toTeleMarkup(src: string): string {
+function toTeleMarkup(src: string, listStyle: string): string {
   const keep: string[] = [];
   const underscoreBold: string[] = [];
   let s = src.replace(/```[\s\S]*?```/g, (m) => {
@@ -226,10 +228,17 @@ function toTeleMarkup(src: string): string {
     underscoreBold.push(inner);
     return "\u0001U" + (underscoreBold.length - 1) + "\u0001";
   });
-  // single-underscore markdown italic -> tele italic __ (double-underscore open/close pairs are skipped)
   s = s.replace(/_(?!_)(?=\S)(.+?)(?<=\S)_(?!_)/g, "__$1__");
-  // single-asterisk markdown italic -> tele italic __ (bold ** stays masked)
   s = s.replace(/\*(?=\S)(.+?)(?<=\S)\*/g, "__$1__");
+  // cosmetic plain-text list rendering: Telegram's *rendered* lists/headings/blockquotes are a
+  // rich-message type tele's entity send cannot emit, so literal `- x` / `1. x` / `> x` lines
+  // would stay raw. listStyle "bullet" (default for format:markdown) rewrites `- x` into glyph
+  // bullets and `> x` into a bar line so plain clients still show something list-like. Runs on the
+  // masked text so fenced/inline code (and any listy text inside) stays literal. "literal" keeps raw markdown.
+  if (listStyle === "bullet") {
+    s = s.replace(/^([ \t]*)([-*+])[ \t]+(.*)$/gm, (_m, ind: string, _d: string, body: string) => ind + "\u2022" + (body ? " " + body : ""));
+    s = s.replace(/^([ \t]*)>([ \t]?)(.*)$/gm, (_m, ind: string, _sp: string, body: string) => ind + "\u2502" + (body ? " " + body : ""));
+  }
   s = s.replace(/\u0001K(\d+)\u0001/g, (_m, d: string) => keep[+d]);
   s = s.replace(/\u0001U(\d+)\u0001/g, (_m, d: string) => "**" + underscoreBold[+d] + "**");
   return s;
@@ -519,7 +528,7 @@ export default function (pi: ExtensionAPI) {
   async function sendToChat(text: string, refBase: string): Promise<[boolean, number | null]> {
     let ok = true;
     let lastId: number | null = null;
-    const body = cfg.format === "plain" || cfg.plain === true ? text : toTeleMarkup(text);
+    const body = cfg.format === "plain" || cfg.plain === true ? text : toTeleMarkup(text, cfg.listStyle || "literal");
     const chunks = chunkText(body, cfg.maxChunk);
     for (let i = 0; i < chunks.length; i++) {
       const ref = chunks.length > 1 ? refBase + "-" + i : refBase;

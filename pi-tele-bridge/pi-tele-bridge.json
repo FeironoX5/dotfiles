@@ -3,5 +3,6 @@
   "defaultPrefix": "pi",
   "pollSeconds": 3,
   "plain": false,
-  "format": "markdown"
+  "format": "markdown",
+  "listStyle": "bullet"
 }
