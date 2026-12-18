@@ -47,10 +47,17 @@ Converts to entities (tele markup dialect):
 - `` `code` `` -> inline code entity
 - ```` ```lang\n...\n``` ```` -> pre entity (language is kept)
 - `[label](https://...)` -> text_url entity (hidden URL)
+- `||spoiler||` -> spoiler / "invisible message" text (Telegram's tap-to-reveal). The bridge
+  preserves it verbatim (and protects it inside code/pre). `tele`'s outgoing markup parser does not
+  yet emit `MessageEntitySpoiler` (tele issue #27, deferred), so it renders as literal `||spoiler||`
+  until `tele` grows `||` support. Outline patch for `tele` (internal/markup/markup.go):
+  - add `{"||", "spoiler"}` to `markers`; add `"spoiler"` to `renderable()`;
+  - `openTok`/`closeTok` return `"||"` for `text_url` only, else `tokFor` (already works for `||`);
+  - add `|` to the `escapable` runes so `\|` escapes.
+  Rebuild `tele`, then `format: "markdown"` sends real spoiler entities with no bridge change.
 
 Stays literal text (tele's outgoing parser does not implement these; matches tele issue #27 scope / deferred):
 - `#` headings, `-` lists, `>` blockquotes
-- `||spoiler||` (MessageEntitySpoiler is deferred in tele)
 - emphasis edge cases like `***bold italic***`
 
 Set `format: "plain"` (or `plain: true`) to send the text exactly as-is with `--plain`.
