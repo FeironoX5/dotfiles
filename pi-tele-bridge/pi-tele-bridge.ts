@@ -342,12 +342,24 @@ export default function (pi: ExtensionAPI) {
     return prefix ? "listening on: /tg-" + prefix + " in " + cfg.chat : "not listening (use /tg-listen <prefix>)";
   }
 
+  /** "from session <file> /tg-<prefix>" stamp so Telegram notices name their source. */
+  function sessionStamp(ctx: any): string {
+    let file = "";
+    try {
+      file = ctx?.sessionManager && typeof ctx.sessionManager.getSessionFile === "function" ? (ctx.sessionManager.getSessionFile() ?? "") : "";
+    } catch {}
+    const list = prefix ?? "none";
+    return file ? "from session " + file + " /tg-" + list : "from session (ephemeral) /tg-" + list;
+  }
+
   /** Compose a status message to send to Telegram (broadcast or manual). */
-  async function composeStatus(): Promise<string> {
+  async function composeStatus(ctx: any): Promise<string> {
     const conn = await teleConnectionStatus(telePath);
+    const sessionFile = ctx?.sessionManager && typeof ctx.sessionManager.getSessionFile === "function" ? (ctx.sessionManager.getSessionFile() ?? "(none)") : "(none)";
     return (
       "pi-tele-bridge status\n" +
       "  session: " + (sessionName || "(unnamed)") + " (cwd " + process.cwd() + ")\n" +
+      "  session file: " + sessionFile + "\n" +
       "  " + listenerLine() + "\n" +
       "  chat: " + cfg.chat + "\n" +
       "  " + conn + "\n" +
@@ -465,7 +477,7 @@ export default function (pi: ExtensionAPI) {
     if (broadcastSeen.has(m.id)) return;
     broadcastSeen.add(m.id);
     // Broadcast /tg-status: every listening session sends its status.
-    const status = await composeStatus();
+    const status = await composeStatus(ctx);
     enqueueSend(async () => {
       const [ok, id] = await sendToChat(status, "status-" + m.id);
       if (id !== null) markSent(id);
@@ -591,7 +603,7 @@ export default function (pi: ExtensionAPI) {
     }
   });
 
-  pi.on("message_end", async (event, _ctx) => {
+  pi.on("message_end", async (event, ctx) => {
     const msg: any = event?.message;
     if (!msg || msg.role !== "assistant") return;
     // Only relay assistant output when this session is listening (has a prefix).
@@ -612,7 +624,7 @@ export default function (pi: ExtensionAPI) {
           : errorMessage
             ? "pi run error: " + errorMessage
             : "pi run error (stopReason: " + stopReason + ").";
-      out = text ? head + "\n\n" + text : head;
+      out = (text ? head + "\n\n" + text : head) + "\n\n" + sessionStamp(ctx);
     } else {
       if (!text) return; // nothing to relay for a clean finish
       out = text;
@@ -632,14 +644,14 @@ export default function (pi: ExtensionAPI) {
     emittedErrorNotice = false;
   });
 
-  pi.on("agent_settled", async (event: any, _ctx: any) => {
+  pi.on("agent_settled", async (event: any, ctx: any) => {
     if (prefix === null) return; // not a listening session - stay quiet
     if (!event?.aborted) return;
     if (emittedErrorNotice) return; // already relayed via message_end for this run
     emittedErrorNotice = true;
     // A run aborted without producing an assistant error message (e.g.
     // Escape): make sure the user sees it on Telegram too.
-    const notice = "pi run aborted (agent_settled).";
+    const notice = "pi run aborted (agent_settled).\n\n" + sessionStamp(ctx);
     setImmediate(() => {
       enqueueSend(async () => {
         const [ok, id] = await sendToChat(notice, "abort-" + Date.now());
