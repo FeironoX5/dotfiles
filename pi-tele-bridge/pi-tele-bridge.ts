@@ -468,6 +468,21 @@ export default function (pi: ExtensionAPI) {
     },
   });
 
+  pi.registerCommand("tg-format", {
+    description: "Show the outbound send format (plain text vs Telegram entities)",
+    handler: async (_args, ctx) => {
+      const entitiesOn = !(cfg.format === "plain" || cfg.plain === true);
+      ctx.ui.notify(
+        "pi-tele-bridge send format\n" +
+          "  format: " + cfg.format + "\n" +
+          "  plain: " + cfg.plain + "\n" +
+          "  telegram entities: " + (entitiesOn ? "on (tele runs without --plain; markup -> MessageEntity)" : "off (--plain passed, text sent as-is)") + "\n" +
+          "  " + listenerLine(),
+        "info",
+      );
+    },
+  });
+
   pi.registerTool({
     name: "send_to_telegram",
     label: "Send to Telegram",
@@ -632,7 +647,8 @@ export default function (pi: ExtensionAPI) {
     // calls, nothing that could delay pi startup or exit.
     if (ctx.hasUI) {
       try {
-        ctx.ui.notify("pi-tele-bridge: " + listenerLine() + " | session " + (sessionName || "(unnamed)"), "info");
+        const entitiesOn = !(cfg.format === "plain" || cfg.plain === true);
+        ctx.ui.notify("pi-tele-bridge: " + listenerLine() + " | session " + (sessionName || "(unnamed)") + " | format: " + cfg.format + " plain: " + cfg.plain + " telegram-entities: " + (entitiesOn ? "on" : "off"), "info");
       } catch {}
       // First poll runs detached so a slow/unreachable tele daemon never
       // blocks pi startup; it just schedules the watermark init.
