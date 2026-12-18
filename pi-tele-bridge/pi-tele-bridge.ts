@@ -200,6 +200,41 @@ async function teleShow(cfg: BridgeConfig, telePath: string, limit = 200): Promi
   return msgs;
 }
 
+// toTeleMarkup converts CommonMark-ish emphasis into `tele`'s markup dialect, which
+// `tele send` (without --plain) turns into Telegram message entities
+// (core.telegram.org/api/entities): *italic* / _italic_ / __bold__ -> tele tags,
+// **bold**, ~~strike~~, `code`, ```pre``` and [text](url) are tele-native.
+// Fenced blocks, inline code and existing **bold**/__bold__ spans are masked so
+// their contents are never rewritten; tele's own parser is total, so anything
+// unbalanced degrades to literal text instead of breaking the send.
+function toTeleMarkup(src: string): string {
+  const keep: string[] = [];
+  const underscoreBold: string[] = [];
+  let s = src.replace(/```[\s\S]*?```/g, (m) => {
+    keep.push(m);
+    return "\u0001K" + (keep.length - 1) + "\u0001";
+  });
+  s = s.replace(/`[^`\n]*`/g, (m) => {
+    keep.push(m);
+    return "\u0001K" + (keep.length - 1) + "\u0001";
+  });
+  s = s.replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, (m) => {
+    keep.push(m);
+    return "\u0001K" + (keep.length - 1) + "\u0001";
+  });
+  s = s.replace(/__(?=\S)(.+?)(?<=\S)__/g, (_m, inner: string) => {
+    underscoreBold.push(inner);
+    return "\u0001U" + (underscoreBold.length - 1) + "\u0001";
+  });
+  // single-underscore markdown italic -> tele italic __ (double-underscore open/close pairs are skipped)
+  s = s.replace(/_(?!_)(?=\S)(.+?)(?<=\S)_(?!_)/g, "__$1__");
+  // single-asterisk markdown italic -> tele italic __ (bold ** stays masked)
+  s = s.replace(/\*(?=\S)(.+?)(?<=\S)\*/g, "__$1__");
+  s = s.replace(/\u0001K(\d+)\u0001/g, (_m, d: string) => keep[+d]);
+  s = s.replace(/\u0001U(\d+)\u0001/g, (_m, d: string) => "**" + underscoreBold[+d] + "**");
+  return s;
+}
+
 async function teleSendChunk(cfg: BridgeConfig, telePath: string, text: string, ref: string): Promise<number | null> {
   const args = ["send", cfg.chat, "--ref", ref, "--json", "--timeout", "15s"];
   if (cfg.format === "plain" || cfg.plain === true) args.push("--plain");
@@ -469,7 +504,8 @@ export default function (pi: ExtensionAPI) {
   async function sendToChat(text: string, refBase: string): Promise<[boolean, number | null]> {
     let ok = true;
     let lastId: number | null = null;
-    const chunks = chunkText(text, cfg.maxChunk);
+    const body = cfg.format === "plain" || cfg.plain === true ? text : toTeleMarkup(text);
+    const chunks = chunkText(body, cfg.maxChunk);
     for (let i = 0; i < chunks.length; i++) {
       const ref = chunks.length > 1 ? refBase + "-" + i : refBase;
       lastId = await teleSendChunk(cfg, telePath, chunks[i], ref);
