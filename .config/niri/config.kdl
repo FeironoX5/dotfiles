@@ -443,6 +443,19 @@ window-rule {
         }
     }
 }
+window-rule {
+    match is-active=false
+    opacity 0.8
+}
+window-rule {
+    match is-active=true
+    focus-ring {
+        active-color "#808080"
+        width 0.6
+        on
+    }
+}
+
 
 window-rule {
     match is-floating=true
