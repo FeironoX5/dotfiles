@@ -32,6 +32,29 @@ Each pi process/session **claims a prefix** instead of the bridge guessing:
   prefix (`/tg-listen <prefix>`); two processes sharing a prefix will both
   answer — use distinct prefixes per session to avoid duplicates.
 
+## Telegram entity formatting (`format: "markdown"`, the default)
+
+The bridge sends pi answers to Telegram as [message entities](https://core.telegram.org/api/entities):
+when `format` is not `"plain"`, common markdown emphasis is converted to `tele`'s markup dialect and
+`tele send` runs without `--plain`, so `tele` emits the corresponding `MessageEntity` set
+(tele's outgoing pipeline is `internal/markup/markup.go` + `cmd/tele/send.go`; see tele issue #152).
+
+Converts to entities (tele markup dialect):
+- `**bold**` -> bold
+- `*italic*` and `_italic_` -> italic (tele's italic marker is `__italic__`)
+- `__bold__` -> bold (tele's bold marker is `**bold**`)
+- `~~strike~~`, `++underline++` -> strikethrough / underline
+- `` `code` `` -> inline code entity
+- ```` ```lang\n...\n``` ```` -> pre entity (language is kept)
+- `[label](https://...)` -> text_url entity (hidden URL)
+
+Stays literal text (tele's outgoing parser does not implement these; matches tele issue #27 scope / deferred):
+- `#` headings, `-` lists, `>` blockquotes
+- `||spoiler||` (MessageEntitySpoiler is deferred in tele)
+- emphasis edge cases like `***bold italic***`
+
+Set `format: "plain"` (or `plain: true`) to send the text exactly as-is with `--plain`.
+
 ## Running it
 
 The extension loads when pi starts with the `-e` flag (auto-discovery of
