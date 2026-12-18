@@ -606,9 +606,12 @@ export default function (pi: ExtensionAPI) {
     const text = texts.join("\n").trim();
     let out: string;
     if (isError) {
-      const head = errorMessage
-        ? "pi run error (stopReason: " + stopReason + "): " + errorMessage
-        : "pi run stopped (stopReason: " + stopReason + ").";
+      const head =
+        stopReason === "aborted"
+          ? "pi run aborted."
+          : errorMessage
+            ? "pi run error: " + errorMessage
+            : "pi run error (stopReason: " + stopReason + ").";
       out = text ? head + "\n\n" + text : head;
     } else {
       if (!text) return; // nothing to relay for a clean finish
