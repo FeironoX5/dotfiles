@@ -3,7 +3,7 @@
 //
 // Model: each pi session (process) "listens" on a prefix it claims with the
 // TUI command `/tg-listen <prefix>`. From then on, new messages in Saved
-// Messages (chat "me") that start with `#tg-<prefix>` are injected into that
+// Messages (chat "me") that start with `#tg_<prefix>` are injected into that
 // session as prompts, and that session's replies are sent back to Saved
 // Messages. `/tg-status` is reserved:
 //   - typed in Telegram -> broadcast: every listening pi session sends its
