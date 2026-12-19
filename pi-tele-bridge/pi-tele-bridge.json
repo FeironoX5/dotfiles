@@ -4,5 +4,6 @@
   "pollSeconds": 3,
   "plain": false,
   "format": "markdown",
-  "listStyle": "bullet"
+  "listStyle": "bullet",
+  "telePath": "/home/glebkiva/.local/bin/tele"
 }
