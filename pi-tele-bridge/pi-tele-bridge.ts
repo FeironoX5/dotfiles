@@ -157,7 +157,7 @@ function findTele(preferred: string | null): string {
 /** "/tg-<prefix> <prompt>" -> { prefix: "pi", prompt: "list files" } or null. */
 function matchTgPrefix(text: string): { prefix: string; prompt: string } | null {
   const t = text.trim();
-  const m = /^\/?(tg-([a-zA-Z0-9_-]+))(?:\s+(.*))?$/.exec(t);
+  const m = /^[/#]?(tg-([a-zA-Z0-9_-]+))(?:\s+(.*))?$/.exec(t);
   if (!m) return null;
   return { prefix: m[2], prompt: m[3] ?? "" };
 }
