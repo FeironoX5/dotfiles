@@ -3,7 +3,7 @@
   "defaultPrefix": "pi",
   "pollSeconds": 3,
   "plain": false,
-  "format": "markdown",
+  "format": "rich",
   "listStyle": "bullet",
   "telePath": "/home/glebkiva/.local/bin/tele"
 }

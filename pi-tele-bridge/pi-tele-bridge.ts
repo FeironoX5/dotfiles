@@ -66,7 +66,7 @@ interface BridgeConfig {
   defaultPrefix: string;
   pollSeconds: number;
   plain: boolean;
-  format: "plain" | "markdown";
+  format: "plain" | "markdown" | "rich";
   listStyle: "literal" | "bullet";
   maxChunk: number;
   allowedSenders: string[];
@@ -96,7 +96,7 @@ const DEFAULTS: BridgeConfig = {
   defaultPrefix: "",
   pollSeconds: 3,
   plain: false,
-  format: "markdown",
+  format: "rich",
   listStyle: "bullet",
   maxChunk: 4096,
   allowedSenders: [],
@@ -244,9 +244,10 @@ function toTeleMarkup(src: string, listStyle: string): string {
   return s;
 }
 
-async function teleSendChunk(cfg: BridgeConfig, telePath: string, text: string, ref: string): Promise<number | null> {
+async function teleSendChunk(cfg: BridgeConfig, telePath: string, text: string, ref: string, mode: string): Promise<number | null> {
   const args = ["send", cfg.chat, "--ref", ref, "--json", "--timeout", "15s"];
-  if (cfg.format === "plain" || cfg.plain === true) args.push("--plain");
+  if (mode === "rich") args.push("--rich-md");
+  else if (mode === "plain" || cfg.format === "plain" || cfg.plain === true) args.push("--plain");
   if (cfg.teleConfig) args.push("--config", cfg.teleConfig);
   // Pass the text on stdin so no shell quoting/escaping problems arise.
   return new Promise((resolve) => {
@@ -526,16 +527,33 @@ export default function (pi: ExtensionAPI) {
   }
 
   async function sendToChat(text: string, refBase: string): Promise<[boolean, number | null]> {
-    let ok = true;
-    let lastId: number | null = null;
-    const body = cfg.format === "plain" || cfg.plain === true ? text : toTeleMarkup(text, cfg.listStyle || "literal");
-    const chunks = chunkText(body, cfg.maxChunk);
-    for (let i = 0; i < chunks.length; i++) {
-      const ref = chunks.length > 1 ? refBase + "-" + i : refBase;
-      lastId = await teleSendChunk(cfg, telePath, chunks[i], ref);
-      if (lastId === null) ok = false;
+    // Send attempts in degradation order by format. Each attempt gets its own
+    // ref so tele's ref-dedup can never double-send when a chunk is retried or
+    // we fall back. rich (tele --rich-md, layer-227 markdown) first; then the
+    // markup-entities dialect (format "markdown"); then plain --plain. A
+    // non-zero tele exit (e.g. --rich-md unknown on stock tele, premium
+    // block, limit error) drops to the next attempt instead of losing text.
+    const modes: string[] =
+      cfg.format === "rich" ? ["rich", "markdown", "plain"]
+      : cfg.format === "markdown" ? ["markdown", "plain"]
+      : ["plain"];
+    let fallbackId: number | null = null;
+    for (let ti = 0; ti < modes.length; ti++) {
+      const mode = modes[ti];
+      const prepared = mode === "markdown" ? toTeleMarkup(text, cfg.listStyle || "literal") : text;
+      const chunks = chunkText(prepared, cfg.maxChunk);
+      let allOk = true;
+      let attemptId: number | null = null;
+      for (let i = 0; i < chunks.length; i++) {
+        const ref = chunks.length > 1 ? `${refBase}-${ti}-${i}` : `${refBase}-${ti}`;
+        const id = await teleSendChunk(cfg, telePath, chunks[i], ref, mode);
+        if (id === null) { allOk = false; break; }
+        attemptId = id;
+      }
+      if (allOk) return [true, attemptId];
+      fallbackId = attemptId;
     }
-    return [ok, lastId];
+    return [false, fallbackId];
   }
 
   async function handleBroadcast(m: TeleMessage, ctx: ExtensionAPI): Promise<void> {
