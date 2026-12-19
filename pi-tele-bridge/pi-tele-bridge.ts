@@ -3,7 +3,7 @@
 //
 // Model: each pi session (process) "listens" on a prefix it claims with the
 // TUI command `/tg-listen <prefix>`. From then on, new messages in Saved
-// Messages (chat "me") that start with `/tg-<prefix>` are injected into that
+// Messages (chat "me") that start with `#tg-<prefix>` are injected into that
 // session as prompts, and that session's replies are sent back to Saved
 // Messages. `/tg-status` is reserved:
 //   - typed in Telegram -> broadcast: every listening pi session sends its
@@ -390,6 +390,10 @@ export default function (pi: ExtensionAPI) {
     return prefix ? "listening on: /tg-" + prefix + " in " + cfg.chat : "not listening (use /tg-listen <prefix>)";
   }
 
+  function listenerVis(): string {
+    return prefix ? "listening on: #tg-" + prefix + " in " + cfg.chat : "not listening (use #tg-<prefix> in the Telegram chat)";
+  }
+
   /** Short informational badge naming the sending session + listener. One line. */
   function shortDir(): string {
     try {
@@ -420,7 +424,7 @@ export default function (pi: ExtensionAPI) {
       "pi-tele-bridge status\n" +
       "  session: " + (sessionName || "(unnamed)") + " (cwd " + process.cwd() + ")\n" +
       "  " + sessionBadge(ctx) + "\n" +
-      "  " + listenerLine() + "\n" +
+      "  " + listenerVis() + "\n" +
       "  chat: " + cfg.chat + "\n" +
       "  " + conn + "\n" +
       "  watermark (last seen id): " + watermark + "\n" +
@@ -477,7 +481,7 @@ export default function (pi: ExtensionAPI) {
       ctx.ui.notify(
         "pi-tele-bridge status\n" +
           "  session: " + (sessionName || "(unnamed)") + " (cwd " + process.cwd() + ")\n" +
-          "  " + listenerLine() + "\n" +
+          "  " + listenerVis() + "\n" +
           "  chat: " + cfg.chat + "\n" +
           "  " + conn + "\n" +
           "  watermark (last seen id): " + watermark + "\n" +
@@ -496,7 +500,7 @@ export default function (pi: ExtensionAPI) {
           "  format: " + cfg.format + "\n" +
           "  plain: " + cfg.plain + "\n" +
           "  telegram entities: " + (entitiesOn ? "on (tele runs without --plain; markup -> MessageEntity)" : "off (--plain passed, text sent as-is)") + "\n" +
-          "  " + listenerLine(),
+          "  " + listenerVis(),
         "info",
       );
     },
@@ -601,7 +605,7 @@ export default function (pi: ExtensionAPI) {
         // "/tg-<prefix>" with no text: usage help (no agent turn).
         enqueueSend(async () => {
           const [ok, id] = await sendToChat(
-            "/tg-" + prefix + " <prompt> - routes a prompt to this pi session (" +
+            "#tg-" + prefix + " <prompt> - routes a prompt to this pi session (" +
               (sessionName || "unnamed") + "). Replies arrive here. /tg-status broadcasts status. /tg-unlisten stops listening.",
             "help-" + m.id,
           );
