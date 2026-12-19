@@ -391,6 +391,14 @@ export default function (pi: ExtensionAPI) {
   }
 
   /** Short informational badge naming the sending session + listener. One line. */
+  function shortDir(): string {
+    try {
+      const c = process.cwd();
+      const h = (typeof process.env.HOME === "string" && process.env.HOME) || "";
+      return h && c.startsWith(h) ? "~" + c.slice(h.length) : c;
+    } catch { return ""; }
+  }
+  // Compact one-line source badge: bridge · session · ~dir · /tg-prefix.
   function sessionBadge(ctx: any): string {
     let who = sessionName || "";
     if (!who) {
@@ -401,7 +409,8 @@ export default function (pi: ExtensionAPI) {
       if (!who) who = "ephemeral";
     }
     const list = prefix ?? "none";
-    return "pi-tele-bridge \u00b7 " + who + " \u00b7 /tg-" + list;
+    const cwd = shortDir();
+    return "pi-tele-bridge \u00b7 " + who + (cwd ? " \u00b7 " + cwd : "") + " \u00b7 /tg-" + list;
   }
 
   /** Compose a status message to send to Telegram (broadcast or manual). */
@@ -712,7 +721,7 @@ export default function (pi: ExtensionAPI) {
       out = (text ? head + "\n\n" + text : head) + "\n\n" + sessionBadge(ctx);
     } else {
       if (!text) return; // nothing to relay for a clean finish
-      out = text;
+      out = text + "\n\n" + sessionBadge(ctx);
     }
     if (isError) emittedErrorNotice = true;
     // Fire-and-forget so pi never blocks on telegram, especially in print mode.
