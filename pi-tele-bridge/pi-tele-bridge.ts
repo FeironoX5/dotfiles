@@ -414,7 +414,7 @@ export default function (pi: ExtensionAPI) {
     }
     const list = prefix ?? "none";
     const cwd = shortDir();
-    return "pi-tele-bridge \u00b7 " + who + (cwd ? " \u00b7 " + cwd : "") + " \u00b7 /tg-" + list;
+    return "pi-tele-bridge \u00b7 " + who + (cwd ? " \u00b7 " + cwd : "") + " \u00b7 #tg-" + list;
   }
 
   /** Compose a status message to send to Telegram (broadcast or manual). */
