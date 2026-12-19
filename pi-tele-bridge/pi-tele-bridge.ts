@@ -481,7 +481,7 @@ export default function (pi: ExtensionAPI) {
       ctx.ui.notify(
         "pi-tele-bridge status\n" +
           "  session: " + (sessionName || "(unnamed)") + " (cwd " + process.cwd() + ")\n" +
-          "  " + listenerVis() + "\n" +
+          "  " + listenerLine() + "\n" +
           "  chat: " + cfg.chat + "\n" +
           "  " + conn + "\n" +
           "  watermark (last seen id): " + watermark + "\n" +
@@ -500,7 +500,7 @@ export default function (pi: ExtensionAPI) {
           "  format: " + cfg.format + "\n" +
           "  plain: " + cfg.plain + "\n" +
           "  telegram entities: " + (entitiesOn ? "on (tele runs without --plain; markup -> MessageEntity)" : "off (--plain passed, text sent as-is)") + "\n" +
-          "  " + listenerVis(),
+          "  " + listenerLine(),
         "info",
       );
     },
