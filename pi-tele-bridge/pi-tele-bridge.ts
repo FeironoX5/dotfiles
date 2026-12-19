@@ -675,14 +675,22 @@ export default function (pi: ExtensionAPI) {
     sessionName = (ctx.sessionManager && typeof ctx.sessionManager.getSessionName === "function")
       ? (ctx.sessionManager.getSessionName() ?? "")
       : "";
-    // Restore this session's previously claimed prefix from disk (if it was
-    // cleared by /tg-unlisten, the stored value is "" -> not listening).
-    const restored = readDiskPrefixes()[sessionName];
-    if (typeof restored === "string" && restored) {
-      prefix = restored;
-    } else if (cfg.defaultPrefix) {
-      prefix = cfg.defaultPrefix.replace(/^\/?tg-/, "");
+
+    // Prefix claim on load: config defaultPrefix wins. Old state files can
+    // carry stale junk ("1"/"2") under the unnamed-session key; /tg-listen can
+    // still switch a prefix live in a session. "pi"/"tg_pi"/"#tg-pi" -> "pi".
+    const cleanDefault = (cfg.defaultPrefix || "").replace(/^#?tg[_-]?/, "").trim();
+    if (cfg.defaultPrefix && cleanDefault) {
+      prefix = cleanDefault;
+      dirtyState = true;
+    } else {
+      const restored = readDiskPrefixes()[sessionName];
+      if (typeof restored === "string" && restored) { prefix = restored; dirtyState = true; }
     }
+    // Per-process opt-out of auto-claim (leave the canonical "pi" claim to the
+    // user's foreground pi when several pi sessions load this bridge). Commands
+    // like /tg-listen still work in that session.
+    if (process.env.PI_TELE_BRIDGE_NO_LISTEN === "1") { prefix = null; dirtyState = true; }
     // In non-UI (print) mode the bridge stays inert: no timer, no tele
     // calls, nothing that could delay pi startup or exit.
     if (ctx.hasUI) {
