@@ -154,10 +154,10 @@ function findTele(preferred: string | null): string {
   return "tele";
 }
 
-/** "/tg-<prefix> <prompt>" -> { prefix: "pi", prompt: "list files" } or null. */
+/** "#tg_<prefix> <prompt>" -> { prefix: "pi", prompt: "list files" } or null. */
 function matchTgPrefix(text: string): { prefix: string; prompt: string } | null {
   const t = text.trim();
-  const m = /^[/#]?(tg-([a-zA-Z0-9_-]+))(?:\s+(.*))?$/.exec(t);
+  const m = /^#?(tg_([A-Za-z0-9_]+))(?:\s+(.*))?$/.exec(t);
   if (!m) return null;
   return { prefix: m[2], prompt: m[3] ?? "" };
 }
@@ -391,7 +391,7 @@ export default function (pi: ExtensionAPI) {
   }
 
   function listenerVis(): string {
-    return prefix ? "listening on: #tg-" + prefix + " in " + cfg.chat : "not listening (use #tg-<prefix> in the Telegram chat)";
+    return prefix ? "listening on: #tg_" + prefix + " in " + cfg.chat : "not listening (use #tg_<prefix> in the Telegram chat)";
   }
 
   /** Short informational badge naming the sending session + listener. One line. */
@@ -414,7 +414,7 @@ export default function (pi: ExtensionAPI) {
     }
     const list = prefix ?? "none";
     const cwd = shortDir();
-    return "pi-tele-bridge \u00b7 " + who + (cwd ? " \u00b7 " + cwd : "") + " \u00b7 #tg-" + list;
+    return "pi-tele-bridge \u00b7 " + who + (cwd ? " \u00b7 " + cwd : "") + " \u00b7 #tg_" + list;
   }
 
   /** Compose a status message to send to Telegram (broadcast or manual). */
@@ -605,7 +605,7 @@ export default function (pi: ExtensionAPI) {
         // "/tg-<prefix>" with no text: usage help (no agent turn).
         enqueueSend(async () => {
           const [ok, id] = await sendToChat(
-            "#tg-" + prefix + " <prompt> - routes a prompt to this pi session (" +
+            "#tg_" + prefix + " <prompt> - routes a prompt to this pi session (" +
               (sessionName || "unnamed") + "). Replies arrive here. /tg-status broadcasts status. /tg-unlisten stops listening.",
             "help-" + m.id,
           );
