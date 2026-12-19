@@ -25,7 +25,7 @@ Each pi process/session **claims a prefix** instead of the bridge guessing:
     Saved Messages;
   - typed in **pi** (`/tg-status`) → prints the tele connection + bridge
     status in the TUI.
-- Routing: a message `/tg-<p> <prompt>` is injected only by the session
+- Routing: a message `#tg-<p> <prompt>` (or old `/tg-<p>`) is injected only by the session
   whose claimed prefix is `<p>`; `/tg-status` reaches every listening
   session; everything else is ignored.
 - Multiple pi processes: give each its own session name (pi: `/name`) and
@@ -115,10 +115,10 @@ alias pi-tele='pi -e ~/.pi/profiles/a/agent/extensions/pi-tele-bridge.ts'
    greets you: `pi-tele-bridge: listening on: /tg-pi in me`. To use a
    different prefix type `/tg-listen work`.
 2. In Telegram → Saved Messages:
-   - `/tg-pi list files here` → injected into that pi session; the reply
+   - `#tg-pi list files here` → injected into that pi session; the reply
      lands in Saved Messages as it is generated.
-   - `/tg-status` → every listening session posts its status.
-   - `/tg-work <prompt>` with no text after the prefix → usage help.
+   - `#tg-status` → every listening session posts its status.
+   - `#tg-work <prompt>` with no text after the prefix → usage help.
 3. In pi TUI:
    - `/tg-status` → tele daemon / connection status printed in the TUI.
    - `/tg-listen` (no args) → shows this session's current listener.
