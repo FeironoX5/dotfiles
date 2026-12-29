@@ -139,6 +139,21 @@ Dialect · Zen · Ricochlime · Bitwig Studio · Postman · Foliate · Pods · F
 
 Also installed: snap `core26`, `lxd` (+ 6 LXD containers), `snapd`.
 
+### More desktop apps on this machine (non-Flatpak)
+
+- **Browsers / web**: Firefox, Google Chrome, Helium (default), Chromium, Zen, Ladybird, Orion (Beta), qutebrowser, GNOME Web (Epiphany), WebTorrent
+- **Editors & IDEs**: Visual Studio Code, VSCodium, VSCodium Insiders, Zed / Zed Preview, Delta, JetBrains Toolbox (CLion 2025.2.4, IntelliJ IDEA Ultimate 2025.2.3, Rider 2025.2.4, WebStorm 2025.3.2, Android Studio Rabbit 1 2026.2.1, Fleet), Neovim, Warp terminal, Ghostty, kitty, GNOME Terminal
+- **Development & netlab**: Docker + Docker Desktop, GitKraken, Figma desktop, GNS3 (with dynamips/ubridge/vpcs), Wireshark, QEMU, virt-manager, GNOME Boxes, Ansible suite, Postman, Bruno
+- **Productivity / office**: LibreOffice (Writer, Impress), ONLYOFFICE, Zathura, Foliate, Logseq, Planify, Schedule, Focus Timer, Notorious, Planify, RustDesk? (not installed), Albert launcher, Vicinae, Noctalia, Crystal Dock, Quickshell
+- **Media & creative**: mpv, VLC, GNOME Showtime, Loupe, GIMP, OBS Studio, kdenlive, Ardour, Zrythm, Reaper, Bitwig Studio, Blanket, Audacity project files (`~/Documents/Audacity4`)
+- **System / utilities**: btop, Htop, fastfetch, GParted, Files (Nautilus), KDE Connect (+ SMS), Passwords and Keys (Seahorse), Volume Control (pavucontrol), dconf Editor, ICC Profile Installer, Color Picker, Kvantum Manager, lxappearance, nwg-look, Qt5 Settings, IBus Preferences, Zenity, Tecla, Handy, Kanri
+- **Games / launchers**: Steam (Deadlock, Undertale, HYPERFIGHT, Proton 9.0 + Steam Linux Runtimes 1.0/2.0/3.0), Lutris, Ricochlime
+- **Other flatpak-suite apps**: see the 56-item Flatpak list above (Anki, Zotero, Obsidian, Telegram, Postman, OBS, Kdenlive, GIMP, Ardour, Zrythm, Bitwig, Reaper, ONLYOFFICE, Logseq, Protégé, Gaphor-adjacent tooling, FileZilla, Bruno, Flatseal, QDirStat, Mission Center, Headlamp, Alpaca, Pods, NewsFlash, Foliate, Alexandria, Arianna, Fragments-like readers, etc.)
+
+### Selected CLI utilities installed
+
+`bat`, `fd`, `fzf`, `zoxide`, `starship`, `jq`, `task`, `toggl`, `tesseract`, `sqlite3`, `psql`, `redis-cli`, `ffmpeg`, `magick`/`convert`, `pandoc`, `typst`, `rclone`, `yt-dlp`, `bw`, `keepassxc`, `ansible*`, `kubectl`, `k3s`, `helm`, `qemu-system-x86_64`, `tshark`/`tcpdump`/`nmap`, `gcc`/`clangd`, `java`/`javac`, `node`/`npm`/`yarn`/`pnpm`/`bun`/`deno`, `python3`/`uv`, `rustc`/`cargo`, `go`, `flutter`/`dart`, `gh`, `niri`, `waybar`, `mako`, `fuzzel`/`rofi`/`wofi`, `albert`, `crystal-dock`, plus `~/.local/bin` tools (uv/uvx, hf, gcalcli, gns3, tele, hba, pi, codex, rclone, yt-dlp, kitten, bw, …).
+
 ---
 
 ## 5. Shell & CLI
