@@ -1,0 +1,14 @@
+[Unit]
+Description=xremap key remapper
+After=graphical-session.target
+BindsTo=graphical-session.target
+
+[Service]
+ExecStartPre=/bin/sleep 2
+ExecStart=/home/glebkiva/.cargo/bin/xremap --watch /home/glebkiva/.config/xremap/config.yml
+Restart=on-failure
+RestartSec=3
+PassEnvironment=NIRI_SOCKET
+
+[Install]
+WantedBy=graphical-session.target

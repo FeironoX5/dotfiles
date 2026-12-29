@@ -10,6 +10,12 @@ spawn-at-startup "keepassxc" "--keyfile" "/home/glebkiva/keys/keepassxckey" "/ho
 spawn-at-startup "happ"
 spawn-at-startup "niri-float-sticky" "-title" "^(Картинка в картинке|Picture-in-Picture|Picture in picture)$"
 
+// Pond screenshot preview (quickshell host for ~/Applications/pond-interface/screenshot)
+spawn-sh-at-startup "QML_IMPORT_PATH=/home/glebkiva/.local/share/pond-interface qs -p /home/glebkiva/.config/quickshell-screenshot/shell.qml --no-duplicate --daemonize"
+
+// Screenshots: pond-screenshot wrapper (grim) so no niri "Screenshot captured" toast pops up.
+// Files still land in ~/Pictures/Screenshots with the same naming pattern.
+
 // input and output
 input {
     mod-key "Super"
@@ -100,9 +106,11 @@ binds {
     Mod+M repeat=false { spawn-sh "/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=obsidian.sh --file-forwarding md.obsidian.Obsidian 'obsidian://open?vault=Personal'"; }
     Mod+V repeat=false { spawn-sh "vicinae vicinae://launch/clipboard/history"; }
     Mod+T repeat=false { spawn-sh "/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=dialect app.drey.Dialect"; }
-    Print { screenshot; }
-    Ctrl+Print { screenshot-screen; }
-    Alt+Print { screenshot-window; }
+    Print repeat=false { spawn-sh "~/.local/bin/pond-screenshot region"; }
+    Ctrl+Print repeat=false { spawn-sh "~/.local/bin/pond-screenshot out"; }
+    Alt+Print repeat=false { spawn-sh "~/.local/bin/pond-screenshot win"; }
+    Mod+S repeat=false { spawn-sh "~/.local/bin/pond-screenshot region"; }
+    Mod+Shift+S repeat=false { spawn-sh "~/.local/bin/pond-screenshot region"; }
 }
 
 // recent windows
@@ -598,10 +606,10 @@ window-rule {
     }
 }
 
-// window-rule {
-    // match app-id="obsidian"
-    // default-column-width { proportion 0.6; }
-// }
+window-rule {
+    match app-id="anki"
+    default-column-width { proportion 0.6; }
+}
 
 window-rule {
     match app-id="chrome-dlgohinmglaoopaiplliaecdpmnepmga-Default"

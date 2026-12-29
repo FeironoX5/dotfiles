@@ -1,0 +1,69 @@
+modmap:
+  - name: K400 Plus (keyd can't own it, touchpad shares the node)
+    device:
+      only: [Logitech K400 Plus]
+    remap:
+      CapsLock: Alt_L
+      Alt_R: Ctrl_R
+
+keymap:
+  - name: K400 Caps+Esc -> F12 (layout switch)
+    device:
+      only: [Logitech K400 Plus]
+    remap:
+      Alt-Esc: F12
+  - name: Zen Browser tab navigation
+    application:
+      only:
+        - app.zen_browser.zen
+    remap:
+      C-j: C-PAGEDOWN
+      C-k: C-PAGEUP
+      C-l: C-TAB
+      C-h: C-SHIFT-TAB
+  - name: Helium Browser tab navigation
+    application:
+      only:
+        - helium
+    remap:
+      Alt-1: C-1
+      Alt-2: C-2
+      Alt-3: C-3
+      Alt-4: C-4
+      Alt-a: Alt-left
+      Alt-d: Alt-right
+      Alt-j: C-t
+      Alt-k: C-l
+      Alt-w: C-w
+      Alt-s: C-s
+      Alt-space: C-SHIFT-a
+      C-j: down
+      C-k: up
+      C-Alt-j: PAGEDOWN
+      C-Alt-k: PAGEUP
+      # C-j: C-PAGEDOWN
+      # C-k: C-PAGEUP
+      Alt-l: C-PAGEDOWN
+      Alt-h: C-PAGEUP
+      C-l: C-SHIFT-PAGEDOWN
+      C-h: C-SHIFT-PAGEUP
+  - name: Obsidian tab navigation
+    application:
+      only:
+        - md.obsidian.Obsidian
+    remap:
+      C-j: down
+      C-k: up
+      C-Alt-j: PAGEDOWN
+      C-Alt-k: PAGEUP
+      C-l: right
+      C-h: left
+  - name: Notes navigation
+    application:
+      only:
+        - io.github.tanaybhomia.Whisp
+    remap:
+      Alt-j: C-n
+      Alt-l: C-rightbrace
+      Alt-h: C-leftbrace
+      Alt-backspace: C-delete
